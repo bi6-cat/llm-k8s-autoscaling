@@ -521,3 +521,10 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
 - **Thao tác:** tạm bật anonymous Viewer cho Grafana (`kubectl set env deploy/kps-grafana GF_AUTH_ANONYMOUS_ENABLED=true GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer`) để Chrome headless mở được dashboard mà không cần đăng nhập; `make sim-test-load C=25 DUR=240s` (23:23:50–23:27:59); port-forward `svc/kps-grafana`, chụp `/d/<uid>?kiosk&from=now-15m` bằng Chrome headless (1600 × 2200, `--virtual-time-budget=25000`); gỡ hai biến môi trường.
 - **Kết quả:** A2 scale 1 → 3 trong lúc bơm tải, 971 response 200. Ảnh ở `docs/images/anh-chup/dashboard-autoscaling-sim.png`, `dashboard-serving-gpu-sim.png`, `dashboard-slo-cost-sim.png` (thư mục riêng cho ảnh chụp, vì `docs/images/png/` chỉ chứa PNG xuất từ SVG). Hàng GPU của dashboard Serving và GPU ghi "No data" vì kind không có GPU. Hàng chi phí của dashboard SLO và chi phí vẫn có số (GPU-giờ 0,38, $0,19), vì panel đếm mỗi pod `vllm-*` đã xếp lên node là một GPU; trên kind các số này không phải chi phí thật.
 - **Trạng thái sau:** Grafana về cấu hình cũ (không còn anonymous, rollout xong). Lúc 23:33:22 simulator còn 2/2 pod, đang scale-down theo cửa sổ 300 s; chưa kiểm lúc về 1. ScaledObject min 1 max 3 như trước.
+
+## 2026-11-29 – kind `llm-sim`: F6, cảnh báo tới bot Telegram thật
+
+- **Môi trường:** kind `llm-sim` trên laptop của Trình (WSL2), simulator thay vLLM. Không đụng cluster nhà hay máy thuê.
+- **Thao tác:** `make alertmanager-secret CTX=kind-llm-sim` (Secret thật từ `.env`, thay token giả); áp `common/autoscaling/tests/block-keda-to-prometheus.yaml` 17:16:40, gỡ ≈ 17:19:20.
+- **Kết quả:** `KedaScalerErrors` (page) firing 17:18:05; tin firing tới Telegram ≤ 132 s sau khi áp policy; tin resolved ≈ 4 phút sau khi gỡ (`group_interval` 5 phút). Alertmanager: 2 tin gửi, 0 lỗi.
+- **Trạng thái sau:** không còn NetworkPolicy; ScaledObject `vllm-a2` Ready, không fallback, min 1 max 3. Secret `alertmanager-telegram` giữ token thật (chỉ ở cluster kind cục bộ). Chi tiết ở [nhật ký Trình tuần 08](lam-viec/trinh/tuan-08.md).

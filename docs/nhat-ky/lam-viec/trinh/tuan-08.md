@@ -1387,3 +1387,28 @@
 - **Deviations:** Đoạn mã A.1 17 dòng thay vì mức 15 dòng Trình đặt, vì cần cổng `http` cho probe và probe viết dạng khối như file gốc.
 - **Links:** nhánh `docs/tr8-thesis-appendix-trim`; `docs/luan-van/phu-luc/a-manifest-chinh.md`, `docs/luan-van/phu-luc/f-ke-hoach-phan-cong.md`.
 - **Thesis:** Phụ lục A, F.
+
+## 2026-11-29 – F6: cảnh báo tới bot Telegram thật trên kind
+
+- **Task:** TR4 (F6, ADR-007 D3) · **Environment:** sim
+- **Done:**
+  1. PR #115 (rút gọn Phụ lục A, F) đã merge ngày 28/11, commit `31edb2d`.
+  2. Trình nạp Secret `alertmanager-telegram` từ `.env` bằng `make alertmanager-secret CTX=kind-llm-sim`, chạy trong WSL dưới user root. Lần đầu chạy dưới user thường thì báo `context "kind-llm-sim" does not exist`, vì kubeconfig của kind nằm ở `/root/.kube/config`.
+  3. Kiểm tra trước khi thử: cấu hình Alertmanager đang chạy không có `api_url`, tức gửi tới `api.telegram.org`; token trong pod khớp Secret mới (so sha256, không in giá trị); bộ đếm gửi bằng 0.
+  4. Áp `common/autoscaling/tests/block-keda-to-prometheus.yaml` lúc 17:16:40, chờ cảnh báo gửi đi, gỡ policy lúc khoảng 17:19:20, chờ tin resolved.
+  5. Sửa trạng thái F6 trong luận văn (1.3, 4.6.2, 5.5, Bảng 5.4 và đoạn sau bảng, 6.1), Kế hoạch §11 checklist và ADR-007 §5 và trong bảng nghiệm thu ở Môi trường §16: Đạt một phần → Đạt.
+- **Decision:** F6 chuyển sang Đạt, theo cách kiểm chứng ADR-007 D3 đã chốt: tin tới bot thật trên kind + simulator. Ghi rõ trong luận văn là V2 chưa gửi được tin.
+- **Results:** (giờ Việt Nam)
+
+  | Mốc | Thời điểm | Sau khi áp policy |
+  |---|---|---|
+  | ScaledObject `vllm-a2` sang `Fallback=True` | 17:17:03 | 23 s |
+  | `KedaScalerErrors` (page) firing ở Alertmanager | 17:18:05 | 85 s |
+  | Tin firing đã gửi (bộ đếm 0 → 1) | 17:18:41–17:18:52 | ≤ 132 s |
+  | Gỡ policy; `Fallback=False` ở lần đọc đầu tiên | ≈ 17:19:20; 17:19:27 | |
+  | Tin resolved đã gửi (bộ đếm 1 → 2) | 17:23:26–17:23:34 | ≈ 4 phút sau khi gỡ |
+
+  `alertmanager_notifications_total{integration="telegram"}` = 2, mọi `alertmanager_notifications_failed_total{integration="telegram"}` = 0. Tin resolved tới chậm vì `group_interval: 5m` (`common/platform/alertmanager-values.yaml` dòng 34): tin tiếp theo của cùng nhóm chỉ đi sau 5 phút kể từ tin trước. Sau thử nghiệm: không còn NetworkPolicy, ScaledObject Ready, không fallback.
+- **Incidents:** WSL vừa khởi động lại nên các pod giám sát `Unknown`/`0/1` trong khoảng 2 phút, rồi tự Ready trước khi thử.
+- **Links:** nhánh `docs/tr4-f6-telegram-real`; `docs/luan-van/05-06-bang-nghiem-thu.md`, `05-05-kich-ban-van-hanh.md`, `04-06-giam-sat-canh-bao.md`, `06-01-ket-luan.md`; `docs/chi-tiet/05-moi-truong-danh-gia.md`.
+- **Thesis:** 4.6.2, 5.5.3, 5.6 (Bảng 5.4). Ảnh chụp tin firing và resolved do Trình chụp, có thể đưa vào Phụ lục G.
