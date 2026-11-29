@@ -52,6 +52,6 @@ Trình chưa có kubeconfig của cluster nhà, nên mọi việc trên đó ph�
 | Việc | Người | Hạn |
 |---|---|---|
 | N8: dựng lại kind + simulator theo README, bấm giờ, sửa README nếu thiếu bước | Trình | Trước M4 (29/11) |
-| F6: kích hoạt một cảnh báo thật trên kind, gửi qua bot thật, chụp tin | Trình | Trước M4 |
+| F6: kích hoạt một cảnh báo thật trên kind, gửi qua bot thật, chụp tin (29/11: tin firing và resolved đều tới, [nhật ký Trình tuần 08](../nhat-ky/lam-viec/trinh/tuan-08.md); ảnh chụp chưa đưa vào repo) | Trình | Trước M4 |
 | VH2: cài Argo CD lên kind, chạy cập nhật rồi `git revert` dưới tải, đo lỗi và thời gian | Trình | Trước M4 |
 | Cập nhật bảng nghiệm thu ([Môi trường §16](../chi-tiet/05-moi-truong-danh-gia.md#16-trình-bày-kết-quả-và-bảng-nghiệm-thu)) khi có kết quả | Trình | Cùng PR của từng việc |
