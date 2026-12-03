@@ -5,6 +5,7 @@ Trạng thái lúc viết (04/12 ~01:05):
 - ĐG1, LĐ2, LĐ8 và lượt A2 × KB2 đã xong. Kết quả ở [nhật ký Quang tuần 09](../nhat-ky/lam-viec/quang/tuan-09.md), mục "2026-12-03/04".
 - `runs/v3-evidence/autopilot.sh` đang chạy tách khỏi phiên chat (setsid). Nó sẽ chạy A1 × KB1, A2 × KB1, VH2b có watcher, VH2c (`--stuck-s 660`), vh3-kill, VH4 ở 12,5 req/s; lưu `ALERTS`, events, log vLLM; ghi sha256; rồi gọi `release-vm.sh` để huỷ instance Vast 63908456. Dự kiến xong 03:15–03:30.
 - Watchdog huỷ VM lúc 04:15 nếu máy còn. Credit Vast đủ tới khoảng 04:50.
+- `runs/v3-evidence/poweroff-after.sh` tắt PC dev 2 phút sau khi VM đã huỷ và autopilot xong (chậm nhất 04:27). Theo yêu cầu của Quang.
 
 ## 1. Kiểm trước tiên
 
