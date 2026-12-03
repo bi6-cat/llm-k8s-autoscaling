@@ -1,0 +1,57 @@
+<!-- Mục đích: bàn giao việc còn lại của phiên V3 cho phiên làm việc sau (AI agent hoặc người). Viết 04/12/2026 ~01:05, lúc autopilot đang chạy trên máy dev. Đọc file này trước tiên. -->
+# Phiên V3: việc còn lại (bàn giao)
+
+Trạng thái lúc viết (04/12 ~01:05):
+- ĐG1, LĐ2, LĐ8 và lượt A2 × KB2 đã xong. Kết quả ở [nhật ký Quang tuần 09](../nhat-ky/lam-viec/quang/tuan-09.md), mục "2026-12-03/04".
+- `runs/v3-evidence/autopilot.sh` đang chạy tách khỏi phiên chat (setsid). Nó sẽ chạy A1 × KB1, A2 × KB1, VH2b có watcher, VH2c (`--stuck-s 660`), vh3-kill, VH4 ở 12,5 req/s; lưu `ALERTS`, events, log vLLM; ghi sha256; rồi gọi `release-vm.sh` để huỷ instance Vast 63908456. Dự kiến xong 03:15–03:30.
+- Watchdog huỷ VM lúc 04:15 nếu máy còn. Credit Vast đủ tới khoảng 04:50.
+
+## 1. Kiểm trước tiên
+
+```bash
+grep -E "ĐÃ HUỶ|LỖI" runs/v3-evidence/release.log
+grep -E "\[autopilot\]|LỖI|thoát mã" runs/v3-evidence/session.log
+~/.local/bin/vastai show instances      # phải rỗng
+cat .vast/cost.log
+```
+
+- Không có "ĐÃ HUỶ" và `vastai show instances` còn máy: `runs/v3-evidence/release-vm.sh manual`, hoặc Destroy trên web Vast.
+- Bước nào của autopilot lỗi: ghi vào nhật ký (Incidents), **không chạy lại** (máy đã trả).
+- Xoá API key Vast trên web (Account → API Keys) và xoá file `.env.vastapi`.
+
+## 2. Đọc kết quả, đối chiếu dự đoán
+
+Dự đoán ở [phien-v3-kich-ban-luan-diem.md](phien-v3-kich-ban-luan-diem.md) §1. Mỗi LĐ ghi: dự đoán, số đo, khẳng định hay bác bỏ.
+
+| LĐ | Dữ liệu | Cần tính |
+|---|---|---|
+| LĐ3 | `runs/v3-4070s/A1-KB1-1/attempt-*/` (metrics.csv.gz, pods_timeline.json); `runs/dg1-v3-4070s/S1-CONST3-1/` | GPU util ở λ = 3 (≥ 95%?); A1 × KB1 lên 4 replica? GPU-giờ A1 so với A2 × KB1 (≥ 85% của 4 GPU?) |
+| LĐ4 | `runs/v3-4070s/A2-KB2-1/attempt-*/` | Pod mới Ready ≤ 120 s (ảnh: 90–100 s); SLO attainment pha đỉnh (65–90%?); hàng đợi pod cũ ≥ 10 × pod mới; tỷ lệ request mới vào pod cũ 20–30% |
+| LĐ5 | `runs/v3-4070s/A2-KB1-1/` | A2 giữ 1 replica, GPU-giờ khoảng 25% |
+| LĐ6 | `runs/v3-evidence/watch-vh2b/pods.tsv`, `logs/` | Mỗi pod cũ: từ `deleting=yes` tới `GONE` (< 150 s?); dòng cuối log vLLM sau SIGTERM |
+| LĐ7a | `runs/v3-evidence/vh-vh2c.txt`, `alerts.json` | `LLMPodPending` firing sau 10–11 phút? |
+| LĐ7b | `runs/v3-evidence/vh-vh3-kill.txt` | `ready_before = 2`; số lỗi < 40? |
+| LĐ7c | `runs/v3-evidence/vh-vh4.txt` | Fallback ≤ 30 s; SLO trong lúc chặn ≥ 95%? |
+| LĐ7d | `runs/v3-evidence/alerts.json` | Bảng cảnh báo đã kêu theo từng kịch bản |
+
+Cũng kiểm bằng số câu "GPU util 100% ngay ở λ = 3" (đang đọc từ ảnh).
+
+## 3. Ảnh
+
+- Xem từng ảnh trong `runs/v3-evidence/shots/` (danh sách ở `INDEX.tsv`). Đối chiếu yêu cầu "Phải thấy" ở [phien-v3-kich-ban-chup.md](phien-v3-kich-ban-chup.md) §2.
+- Lưu ý: ảnh A3 (`v3-a3-slo-cost-a2kb2.png`) chụp lúc 00:47 với `to` = t_end + 5 phút, nên 5 phút cuối trống. Nếu cần, chụp lại không được nữa (máy đã trả): ghi vào INDEX.tsv.
+- Chép ảnh chọn sang `docs/images/anh-chup/v3-*.png`, kiểm không lộ IP/token, đánh dấu [x] ở [hinh-can-bo-sung.md](../luan-van/hinh-can-bo-sung.md).
+- Thiếu A4 (Telegram) vì không có `.env`. B1 (trang Vast) chưa chụp: thay bằng `runs/v3-evidence/vast-charges.json` + dòng `.vast/cost.log`.
+
+## 4. Ghi chép và commit
+
+1. Nhật ký Quang tuần 09: mục mới "Phiên V3 nửa sau (autopilot)" với kết quả §2, sự cố, chi phí cuối.
+2. `docs/nhat-ky/van-hanh.md`: mục VH2b/VH2c/VH3/VH4 trên V3; cập nhật dòng V3 trong sổ chi phí (số cuối từ `vastai show invoices-v1 --charges` sau 07:00 ngày 04/12, hoặc `.vast/cost.log`) và cộng V3 vào bảng ước tính AWS/GCP.
+3. Đối chiếu giá AWS `g6.12xlarge` và GCP `g2-standard-48` với trang giá chính thức.
+4. Mở PR nhánh `docs/q-mh-4gpu-plan` → `main`. Nhắn Trình duyệt ADR-008.
+
+## 5. Viết luận văn (05–06/12)
+
+Theo [phien-v3-kich-ban-luan-diem.md](phien-v3-kich-ban-luan-diem.md) §3: mục 5.8 mới, sửa 5.2, 5.5.1–5.5.2, 5.6 (chi phí + câu mẫu ở sổ chi phí), 5.7, 6.1, 1.2, Phụ lục E.6, G. Câu cần sửa khi đã có ảnh GPU thật: [hinh-can-bo-sung.md](../luan-van/hinh-can-bo-sung.md) §3.
+
+Tuỳ chọn (ưu tiên thấp, ở nhà, không tốn tiền): ảnh Argo CD H1, H2 ([phien-v3-kich-ban-chup.md](phien-v3-kich-ban-chup.md) §5).
