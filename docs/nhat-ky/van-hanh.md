@@ -549,4 +549,18 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
   - V2 chiếm 65% tổng. Ổ đĩa tính 18,66 giờ so với 12,19 giờ GPU: VM `poweroff` lúc 02:05 ngày 19/11 nhưng instance chỉ bị xoá muộn hơn khoảng 6,5 giờ, trong thời gian đó vẫn tính tiền ổ (nhỏ, khoảng 0,24 USD).
   - Máy thử (thuê để kiểm SSH, mạng, ổ rồi bỏ) tổng khoảng 1,4 USD, khoảng 6% tổng.
   - Giá/giờ ở bảng là giá on-demand niêm yết trên Vast tại thời điểm thuê, trùng `dph_total` mà API trả về cho instance đang chạy (V3: 0,771 USD/giờ gồm cả ổ).
+- **Ước tính theo giá cloud lớn** (yêu cầu của Quang 04/12, để luận văn cho thấy chi phí nếu chạy trên cloud thương mại; **là ước tính, không phải chi phí thật**):
+  - Giá tra ngày 04/12/2026: AWS `g6.12xlarge` (4 × NVIDIA L4 24 GB) 4,6016 USD/giờ on-demand Linux, us-east-1, qua [instances.vantage.sh](https://instances.vantage.sh/aws/ec2/g6.12xlarge); GCP `g2-standard-48` (4 × L4) 4,0017 USD/giờ, us-central1, qua [gcloud-compute.com](https://gcloud-compute.com/g2-standard-48.html). Hai trang là bảng tổng hợp của bên thứ ba; trước khi đưa vào luận văn, đối chiếu một lần với trang giá chính thức của AWS và Google Cloud.
+  - Cách tính: số GPU-giờ thật (giờ GPU trong hoá đơn × số GPU của máy) × giá một GPU-giờ của máy L4 (AWS 1,150; GCP 1,000 USD). L4 cùng phân khúc GPU cho inference (24 GB, đủ cho model 3B) nhưng **không cùng hiệu năng** với card Vast đã dùng, và nhóm không đo trên L4. Bỏ máy thử (không rõ số GPU, tổng khoảng 1,4 USD).
+
+| Phiên | GPU-giờ | Vast (thật) | AWS (ước tính) | GCP (ước tính) |
+|---|---|---|---|---|
+| Thử đầu (2 × 5060 Ti) | 7,54 | 1,15 | 8,68 | 7,55 |
+| V1 (4 × A4000) | 12,38 | 1,89 | 14,24 | 12,39 |
+| Thử code (2 × 4000 Ada) | 8,90 | 2,18 | 10,24 | 8,90 |
+| V2 (4 × 4060 Ti) | 48,76 | 14,85 | 56,09 | 48,78 |
+| **Cộng (chưa có V3)** | **77,58** | **20,07** | **89,25** | **77,61** |
+
+  - Cùng số GPU-giờ, giá on-demand của AWS và GCP cao hơn số thật trên Vast khoảng 3,9–4,5 lần. V3 cộng thêm khi có số giờ cuối (khoảng 20 GPU-giờ, tức khoảng 23 USD theo AWS).
+  - Câu mẫu cho 5.6: "Toàn bộ phép đo trên GPU thuê tốn khoảng 25 USD trên Vast. Với cùng số GPU-giờ, máy 4 × L4 on-demand trên AWS hoặc GCP sẽ tốn khoảng 100–115 USD (giá tra ngày 04/12/2026); đây là ước tính, vì nhóm không chạy trên L4."
 - **Còn thiếu:** số cuối của V3 (VM tự huỷ sau khi autopilot xong; `release-vm.sh` ghi số giờ và chi phí ước tính vào `.vast/cost.log`). Hoá đơn ngày 04/12 của Vast có sau 07:00 sáng 04/12, cập nhật dòng V3 khi có.
