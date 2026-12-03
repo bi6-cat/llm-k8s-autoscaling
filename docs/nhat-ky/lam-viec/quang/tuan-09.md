@@ -21,3 +21,31 @@
 - **Results:** 4 × RTX 4070 SUPER 12 GB (PCIe Gen3 x16, driver 580.95.05, CUDA 13.0), 84 vCPU Xeon E5-2699 v4, 197 GB RAM, ổ 126 GB (trống 120 GB), Ubuntu 22.04, Quebec; Hugging Face 409,7 MB/s, ghi ổ 646 MB/s; Docker Hub kết nối được; không có unattended-upgrades.
 - **Decision:** mở rộng phiên minh hoạ MH thành **V3**: lặp lại ĐG1 (bước 0,25), A2 × KB2, A1 × KB1 và các VH còn lỗ (mốc từng pod khi rolling update, `LLMPodPending`, kill khi có 2 pod, VH4 ở tải cao) trên GPU thứ hai. V2 vẫn là phiên đo chính; V3 viết riêng ở mục 5.8, chỉ so chiều. Ước tính bắt buộc khoảng 4 giờ 20, đầy đủ khoảng 5 giờ 30. Cần ADR-008 vì đo sau ngày đóng băng 22/11.
 - **Thesis:** 5.8 (mới), 5.2, 5.5, 5.7, 6.1, Phụ lục E, G.
+
+## 2026-12-03/04 – Phiên V3 trên 4 × RTX 4070 SUPER: dựng cluster, ĐG1, LĐ2, LĐ8, A2 × KB2
+
+- **Task:** Q2, Q5, Q6, Q7 · **Environment:** V3
+- **Done:**
+  1. `make bootstrap` (11 phút 33 giây, không lỗi), `make cloud-platform`, tunnel; vLLM Ready lúc 23:08.
+  2. Bằng chứng quy trình theo [kịch bản chụp](../../../huong-dan/phien-v3-kich-ban-chup.md): `gpu.txt` (B2, UUID 4 GPU), `image-digest.txt` (B3), `vllm-config.txt` (B4), `preregistration.txt` (B5), trong `runs/v3-evidence/`.
+  3. T1: TPOT 1 request đơn lẻ, đo trong pod vLLM (`localhost:8000`, prompt 433 token, output 256).
+  4. ĐG1 `dg1-v3-4070s`: 3 mức thô, thêm 7 và 8 (không thấy gãy trong 6), rồi 6,25; 6,5; 6,75. Mỗi lần thêm mức đều commit ma trận trước khi chạy, trừ mức 7 và 8 (xem Incidents).
+  5. `matrix-v3.yaml` (C = 6,25, threshold 44) commit `d97f8b0` **trước** lượt A2 đầu.
+  6. LĐ8: `vllm bench serve` trong Job riêng (cùng image, không xin GPU), λ = 6,25, 1875 request.
+  7. A2 × KB2 (pha chính 00:22–00:46).
+  8. Người dùng đi ngủ lúc ~00:45, cho phép tự huỷ VM khi xong. Khởi động `runs/v3-evidence/autopilot.sh` (setsid, tách khỏi phiên chat): A1 × KB1, A2 × KB1, VH2b + `pod-watch.sh`, VH2c (`--stuck-s 660`), vh3-kill, VH4 ở 12,5 req/s, lưu `ALERTS`, sha256, rồi `release-vm.sh` (huỷ đúng instance có IP trùng `.vast/target`). Thêm watchdog huỷ VM lúc 04:30 nếu còn.
+- **Results:**
+  - B5: commit dự đoán `67b38f8` lúc 22:52:07; lượt đo đầu (S1-CONST3-1) lúc 23:10:21.
+  - B3: digest `sha256:c1c9f6fd…a8e67c3`, trùng V2. B4: tham số vLLM như V2; KV cache 106.960 token (V2 khoảng 208.000); trường hợp xấu nhất 64 × 1280 = 81.920 token nên không preemption (dashboard: preemption 0 cả ĐG1).
+  - T1 (LĐ2b): TPOT đơn lẻ 14,02 ms (5 lần, lệch < 0,01 ms), TTFT 85 ms. ≥ cận dưới 12,2 ms: đạt; gấp 1,15 lần cận, dự đoán 1,2–1,3: lệch nhẹ.
+  - ĐG1 (λ: SLO, TTFT p95, B): 3: 100%, 0,21 s, 14,6 · 4,5: 100%, 0,29 s, 27,8 · 6: 100%, 0,99 s, 48,2 · 6,25: 99,4%, 1,70 s, 54,5 · 6,5: 91,1%, 2,94 s, 64,0 · 6,75: 17,1%, 8,4 s, 90,0 · 7: 0,1%, 18,8 s, 129,8 · 8: 0%, 58,9 s, 284,6. **C = 6,25, B\* = 54,5, threshold 44.** LĐ1: C vượt nhẹ khoảng dự đoán 4,5–6; B\* trong 40–60.
+  - LĐ2a: TPOT p50 lúc bão hoà (λ 6,75–7) 37,5 ms → μ ≈ 6,66, C/μ ≈ 0,94 (λ = 6,5: 0,91). Trong 0,79–0,96: khẳng định.
+  - LĐ3 (phần đầu, đọc từ ảnh, chưa kiểm số): GPU utilization chạm 100% ngay ở λ = 3.
+  - LĐ8: TPOT p50 35,7 ms (bench) so với 33,9 ms (loadgen), lệch 5,5%: đạt. TTFT p95 3,54 s so với 1,59 s: không đạt (dự đoán ≤ 25%). Giả thuyết, chưa kiểm: bench không làm ấm và tính cả lượt; λ = C nằm ở mép gãy nên TTFT p95 rất nhạy.
+- **Incidents:**
+  - Mức 7 và 8 chạy khi `matrix-dg1-v3.yaml` vừa sửa chưa commit → `metadata.json` của hai lượt này có `dirty: true`. Commit ngay sau (`7cfd325`); các lượt sau sạch. Chỉ là thêm mức, không đổi tham số.
+  - Không có `.env` → Alertmanager không gửi Telegram, thiếu ảnh A4; runner không báo tiến độ.
+  - Máy gắn bằng `attach` nên máy dev không có `vastai` và API key; không tự huỷ được VM. Người dùng được nhắn cài `vastai` và đặt key; nếu không, `release-vm.sh` chỉ ghi lỗi và VM chạy tới khi bấm Destroy trên web.
+- **Deviations:** không quay video (quyết định 03/12). T1 đo 5 lần thay vì 10. Thêm mức 7 và 8 theo điểm dừng đã ghi trong kịch bản.
+- **Links:** commit `4a13466`, `7cfd325`, `6d8d6bb`, `d97f8b0`; `runs/v3-evidence/session.log`.
+- **Thesis:** 5.8 (LĐ1, LĐ2, LĐ8), Phụ lục E.6; ảnh `runs/v3-evidence/shots/dg1-full-serving-gpu.png` (8 mức ĐG1 trên một trục) cho 5.8 hoặc Phụ lục G.
