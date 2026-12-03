@@ -562,5 +562,5 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
 | **Cộng (chưa có V3)** | **77,58** | **20,07** | **89,25** | **77,61** |
 
   - Cùng số GPU-giờ, giá on-demand của AWS và GCP cao hơn số thật trên Vast khoảng 3,9–4,5 lần. V3 cộng thêm khi có số giờ cuối (khoảng 20 GPU-giờ, tức khoảng 23 USD theo AWS).
-  - Câu mẫu cho 5.6: "Toàn bộ phép đo trên GPU thuê tốn khoảng 25 USD trên Vast. Với cùng số GPU-giờ, máy 4 × L4 on-demand trên AWS hoặc GCP sẽ tốn khoảng 100–115 USD (giá tra ngày 04/12/2026); đây là ước tính, vì nhóm không chạy trên L4."
+  - Câu mẫu cho 5.6: "Toàn bộ phép đo trên GPU thuê tốn khoảng 25 USD trên Vast. Với cùng số GPU-giờ, máy 4 × L4 on-demand trên AWS hoặc GCP sẽ tốn khoảng 98–112 USD (giá tra ngày 04/12/2026); đây là ước tính, vì nhóm không chạy trên L4."
 - **Còn thiếu:** số cuối của V3 (VM tự huỷ sau khi autopilot xong; `release-vm.sh` ghi số giờ và chi phí ước tính vào `.vast/cost.log`). Hoá đơn ngày 04/12 của Vast có sau 07:00 sáng 04/12, cập nhật dòng V3 khi có.
