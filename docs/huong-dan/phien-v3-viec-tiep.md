@@ -56,3 +56,17 @@ Cũng kiểm bằng số câu "GPU util 100% ngay ở λ = 3" (đang đọc từ
 Theo [phien-v3-kich-ban-luan-diem.md](phien-v3-kich-ban-luan-diem.md) §3: mục 5.8 mới, sửa 5.2, 5.5.1–5.5.2, 5.6 (chi phí + câu mẫu ở sổ chi phí), 5.7, 6.1, 1.2, Phụ lục E.6, G. Câu cần sửa khi đã có ảnh GPU thật: [hinh-can-bo-sung.md](../luan-van/hinh-can-bo-sung.md) §3.
 
 Tuỳ chọn (ưu tiên thấp, ở nhà, không tốn tiền): ảnh Argo CD H1, H2 ([phien-v3-kich-ban-chup.md](phien-v3-kich-ban-chup.md) §5).
+
+## 6. Kết quả đã đọc trong đêm 04/12 (sơ bộ, kiểm lại bằng công cụ phân tích)
+
+| LĐ | Đo được | So với dự đoán |
+|---|---|---|
+| LĐ3 | A1 × KB1: lên 4 replica (đủ 4 Ready ở giây 323); GPU-giờ 0,624 = 76% mức tối đa. GPU util 100% khi chỉ 1 pod ở 0,5 C (`gpu-timeline.csv`, lượt A2 × KB1) | lên 4: đạt; ≥ 85%: **không đạt** (phần lên dần 5,4 phút trong lượt 12 phút) |
+| LĐ4 | A2 × KB2: 3 pod mới Ready 1,50–1,67 phút; SLI TTFT cửa sổ 5 phút tụt còn ~57% (ảnh A3); `LLMSLOBurnFast` firing ~00:28–00:36; đỉnh 1298 request đồng thời; GPU-giờ 1,103 = 68% | Ready ≤ 120 s: đạt; SLO pha đỉnh 65–90%: có vẻ **thấp hơn** (đọc từ ảnh, tính lại); hàng đợi pod cũ: chưa tính |
+| LĐ5 | A2 × KB1: giữ 1 replica, GPU-giờ 0,203 = 25%; A1 tốn gấp 3,1 lần | đạt đúng |
+| LĐ6 | VH2b: pod cũ từ lúc xoá tới lúc biến mất 25–30 s (20 s preStop + vLLM tắt êm); log có `[shutdown] … Application shutdown complete`; 3753 request, 0 lỗi; rollout 513 s | < 150 s: đạt rõ |
+| LĐ7a | VH2c: `LLMPodPending` pending 01:53:45, **firing 02:03:45** (đúng `for: 10m`), hết 02:05:15; SLO 100% suốt; 4708 request, 0 lỗi. Ảnh `v3-vh2c-slo-cost-alerts.png` | đạt; lần đầu cảnh báo này kêu trên GPU thật |
+| LĐ7b | vh3-kill với 2 pod: **17 lỗi**/1842 (8 StreamError, 8 ConnectError, 1 HTTPStatus); container Ready lại sau 93 s | < 40: đạt (V2: 129 với 1 pod) |
+| LĐ7c | VH4 ở 12,5 req/s: A2 đã ở 4 replica **trước** khi chặn nên script chấm FAIL; KEDA vào fallback sau 23 s; 8822 request, 0 lỗi | fallback ≤ 30 s: đạt; "lên 4 replica": **không kiểm được** do chọn tải 2 C (lỗi thiết kế của kịch bản, ghi thẳng ở 5.8; V2 đã kiểm ở 0,5 C) |
+
+Bằng chứng thêm lấy trong đêm: `runs/v3-evidence/gpu-timeline.csv` + `gpu-procs.txt` (nvidia-smi 15 s từ 01:26), `config/` (ScaledObject threshold 44, HPA, Deployment, PrometheusRule, node allocatable `nvidia.com/gpu: 4`, image ID mọi pod; đã kiểm không chứa giá trị bí mật), ảnh thêm: `v3-a3-slo-cost-a2kb2-full.png` (thay A3 cũ), `v3-a2kb2-serving-gpu-full.png`, `v3-a1kb1-slo-cost.png`, `dg1-full-slo-cost.png`, `session-overview-autoscaling.png`, `v3-vh2c-slo-cost-alerts.png`.
