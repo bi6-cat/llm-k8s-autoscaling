@@ -47,3 +47,7 @@ runs:
   - {rate: 3}
   - {rate: 4.5}
   - {rate: 6}
+  # 03/12 23:33: 3 mức thô đều đạt SLO 100% (ở 6 req/s: TTFT p95 0,99 s, B 48,2, waiting 0,8), chưa thấy
+  # điểm gãy. Theo điểm dừng ở kịch bản luận điểm §2: thêm 7 và 8.
+  - {rate: 7}
+  - {rate: 8}
