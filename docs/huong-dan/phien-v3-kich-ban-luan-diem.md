@@ -102,7 +102,7 @@ Máy đã thuê, nên tiền đã tính từ lúc thuê. Các việc trong ngo�
 | 3 | ĐG1: 3 mức thô, rồi khoảng 4 mức bước 0,25 (mỗi mức khoảng 7 phút gồm reset và làm ấm) | 50 |
 | 4 | Chốt C, B\*, threshold; điền ma trận V3; commit và push (runner lấy đúng commit) | 10 |
 | 5 | `vllm bench serve` ở λ = C (LĐ8) | 10 |
-| 6 | A2 × KB2, quay video V1, chụp A1–A4 (LĐ4) | 35 |
+| 6 | A2 × KB2, chụp A1–A4 (LĐ4; không quay video, xem [kịch bản chụp](phien-v3-kich-ban-chup.md)) | 35 |
 | 7 | A1 × KB1, chụp A5 (LĐ3) | 25 |
 | 8 | VH2b có watcher (LĐ6), `--duration 1200` | 20 |
 | 9 | VH2c chờ 11 phút (LĐ7a), `--duration 1500` | 25 |

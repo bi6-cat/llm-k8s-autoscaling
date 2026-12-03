@@ -11,15 +11,15 @@ Kế hoạch phiên thuê máy để lấy ảnh và video: [phien-minh-hoa-4gpu
 
 | | Ưu tiên | Chèn vào | Nhắc trước hình ở đâu | Ảnh | Chú thích mẫu |
 |---|---|---|---|---|---|
-| [ ] | 1 | Phụ lục G, thay G.2 ([g-anh-dashboard-sim.md](phu-luc/g-anh-dashboard-sim.md) dòng 27) | Đoạn G.2 dòng 24 | A1 | "Dashboard Autoscaling trong một lượt A2 × KB2 trên VM 4 × RTX 4060 Ti (phiên minh hoạ MH, dd/12/2026): số replica đi từ 1 lên 4 rồi về 1." |
-| [ ] | 1 | Phụ lục G, thay G.1 (dòng 17) | Đoạn G.1 dòng 14 | A2 | "Dashboard Serving và GPU lúc đỉnh tải của lượt A2 × KB2 (phiên minh hoạ MH): hàng đợi dồn ở pod có sẵn, bốn GPU đều bận." |
-| [ ] | 1 | Phụ lục G, thay G.3 (dòng 37) | Đoạn G.3 dòng 34 | A3 | "Dashboard SLO và chi phí sau lượt A2 × KB2 (phiên minh hoạ MH): burn rate vượt 4 và cảnh báo `LLMSLOBurnFast` kêu." |
+| [ ] | 1 | Phụ lục G, thay G.2 ([g-anh-dashboard-sim.md](phu-luc/g-anh-dashboard-sim.md) dòng 27) | Đoạn G.2 dòng 24 | A1 | "Dashboard Autoscaling trong một lượt A2 × KB2 trên VM 4 × RTX 4070 SUPER (phiên V3, 04/12/2026): số replica đi từ 1 lên 4 rồi về 1." |
+| [ ] | 1 | Phụ lục G, thay G.1 (dòng 17) | Đoạn G.1 dòng 14 | A2 | "Dashboard Serving và GPU lúc đỉnh tải của lượt A2 × KB2 (phiên V3): hàng đợi dồn ở pod có sẵn, bốn GPU đều bận." |
+| [ ] | 1 | Phụ lục G, thay G.3 (dòng 37) | Đoạn G.3 dòng 34 | A3 | "Dashboard SLO và chi phí sau lượt A2 × KB2 (phiên V3): burn rate vượt 4 và cảnh báo `LLMSLOBurnFast` kêu." |
 | [ ] | 1 | 5.3.3, ngay sau đoạn giải thích Hình 5.2 ([05-03-autoscaling-so-voi-tinh.md](05-03-autoscaling-so-voi-tinh.md) mục 5.3.3, đoạn "Hình 5.2 cho thấy nguyên nhân là hàng đợi dồn vào pod có sẵn") | Thêm một câu dẫn: "Phụ lục G có ảnh dashboard của một lượt tương tự trên GPU thật." | A2 (đặt ở phụ lục, chỉ dẫn chéo) | Không thêm hình vào thân bài; Hình 5.2 đã vẽ từ số V2 |
-| [ ] | 1 | 4.6.2, cuối đoạn kiểm định tuyến ([04-06-giam-sat-canh-bao.md](04-06-giam-sat-canh-bao.md) mục 4.6.2, đoạn "Bước sau chạy cả chuỗi thật trên simulator") hoặc 5.5.3 | Câu dẫn mới: "Hình 4.x là tin page và tin báo hết mà người trực nhận trên Telegram." | A4 | "Tin cảnh báo `LLMSLOBurnFast` (đang kêu và đã hết) gửi tới Telegram từ VM thuê (phiên minh hoạ MH, dd/12/2026)." Ảnh nhỏ, nửa trang |
-| [ ] | 2 | 5.3.1, sau đoạn "Trong ma trận so sánh, hành vi này làm A1 chạy gần như cấu hình tĩnh" | Câu dẫn tới hình | A5 + A6 ghép đôi | "Số replica của A1 (trái) và A2 (phải) với cùng tải 0,5 C (phiên minh hoạ MH): A1 lên 4 replica, A2 giữ 1." Nếu thiếu chỗ: đưa vào Phụ lục G và dẫn chéo |
+| [ ] | 1 | 4.6.2, cuối đoạn kiểm định tuyến ([04-06-giam-sat-canh-bao.md](04-06-giam-sat-canh-bao.md) mục 4.6.2, đoạn "Bước sau chạy cả chuỗi thật trên simulator") hoặc 5.5.3 | Câu dẫn mới: "Hình 4.x là tin page và tin báo hết mà người trực nhận trên Telegram." | A4 | "Tin cảnh báo `LLMSLOBurnFast` (đang kêu và đã hết) gửi tới Telegram từ VM thuê (phiên V3, dd/12/2026)." Ảnh nhỏ, nửa trang |
+| [ ] | 2 | 5.3.1, sau đoạn "Trong ma trận so sánh, hành vi này làm A1 chạy gần như cấu hình tĩnh" | Câu dẫn tới hình | A5 + A6 ghép đôi | "Số replica của A1 (trái) và A2 (phải) với cùng tải 0,5 C (phiên V3): A1 lên 4 replica, A2 giữ 1." Nếu thiếu chỗ: đưa vào Phụ lục G và dẫn chéo |
 | [ ] | 2 | 5.5.2, đoạn VH4 ([05-05-kich-ban-van-hanh.md](05-05-kich-ban-van-hanh.md) dòng 45 trở đi) | Câu dẫn | A7 | Đưa vào Phụ lục G (G.4), thân bài chỉ dẫn chéo |
 | [ ] | 2 | 5.5.1, đoạn VH2 ca (b) | Câu dẫn | A8 | Như A7, đặt ở Phụ lục G (G.5) |
-| [ ] | 1 | Slide và video bảo vệ (không vào luận văn) | – | V1, V2 | – |
+| – | – | Video bảo vệ: bỏ, không quay (quyết định 03/12) | – | V1, V2 | – |
 
 ## 2. Hình đã có trong repo nhưng chưa chèn (không cần thuê máy)
 
