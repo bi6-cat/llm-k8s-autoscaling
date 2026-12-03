@@ -1,0 +1,49 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# envs/cloud/experiments/matrix-dg1-v3.yaml
+# Khái niệm: ĐG1 (Môi trường §8) = đo năng lực C của MỘT replica: cố định 1 replica (S1), quét tải CONST ở
+#            các mức λ tăng dần; C = λ lớn nhất còn ≥ 95 % request đạt SLO; B* = số request đồng thời lúc
+#            λ = C; threshold A2 = 0,8 × B*.
+# Mục đích:  ĐG1 của phiên V3 (03–04/12/2026) trên VM Vast 4 × RTX 4070 SUPER 12 GB: kiểm lại trên GPU thứ
+#            hai rằng quy trình đo năng lực cho ra C, B* và threshold (luận điểm LĐ1, LĐ2 ở
+#            docs/huong-dan/phien-v3-kich-ban-luan-diem.md). Cấu hình serving giữ nguyên như V2 (Qwen2.5-3B,
+#            max-num-seqs 64, max-model-len 8192, gpu-memory-utilization 0,90), chỉ khác card GPU.
+#            Khác V2 ở một điểm cố ý: quét bước 0,25 quanh điểm gãy, đúng thiết kế (V2 chỉ có bước 0,5).
+# Chạy:      KUBECONFIG=~/.kube/llm-cloud.yaml uv run --project experiments python -m experiments.runner \
+#              --matrix envs/cloud/experiments/matrix-dg1-v3.yaml --no-backup
+#            uv run --project experiments python -m experiments.runner.capacity runs/dg1-v3-4070s \
+#              --out runs/dg1-v3-4070s/capacity.json
+# Tham khảo: matrix-dg1-v2.yaml (cùng cấu trúc); kịch bản luận điểm V3 §1 LĐ1
+# ──────────────────────────────────────────────────────────────────────────────
+session: dg1-v3-4070s
+env: cloud
+
+target:
+  namespace: llm-serving
+  deployment: vllm
+  service_url: http://vllm.llm-serving.svc:8000
+  model: qwen2.5-3b
+  prometheus_service: monitoring/kps-prometheus:9090
+  api_key_secret: vllm-api-key
+  # Như V2: 3 tiến trình gửi tải. Máy có 84 vCPU. Một tiến trình chạm 70 % một lõi ở khoảng 12–14 req/s,
+  # nên 3 lõi đủ cho λ ≤ 8 ở đây.
+  loadgen_cpu: "3"
+
+timing:
+  settle_s: 30
+  warmup_s: 30                         # warm-up ở 0,3 λ; cửa sổ đo còn bỏ thêm 60 s đầu phase chính
+  warmup_fraction: 0.3
+  cooldown_max_s: 600
+  reset_timeout_s: 900
+
+configs:
+  S1:
+    type: static
+    replicas: 1
+
+# Dự đoán ghi trước khi đo (commit 67b38f8): C nằm trong 4,5–6 req/s. Quét thô 3; 4,5; 6, rồi thêm mức bước
+# 0,25 quanh điểm gãy sau khi xem kết quả (ghi lý do thêm mức vào comment, như matrix-dg1-v2.yaml).
+defaults: {config: S1, scenario: CONST, duration: 300}
+runs:
+  - {rate: 3}
+  - {rate: 4.5}
+  - {rate: 6}
