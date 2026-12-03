@@ -135,3 +135,9 @@ def test_argocd_must_autosync_from_the_given_repo_and_branch():
     assert argocd_problem({**app, "spec": {**app["spec"], "syncPolicy": {}}}, "feat/x", origin)
     # Push lên fork: push thành công nhưng Argo CD không bao giờ thấy commit
     assert argocd_problem(app, "feat/x", "https://github.com/someone/llm-k8s-autoscaling.git")
+
+
+def test_kill_with_a_single_pod_is_not_a_pass():
+    # Kill pod duy nhất thì lỗi gồm cả request không còn pod nào nhận (V2, 19/11): không kết luận được
+    assert grade("vh3-kill", DIRTY, {"recovered": True, "restarted": True, "ready_before": 1})
+    assert not grade("vh3-kill", DIRTY, {"recovered": True, "restarted": True, "ready_before": 2})

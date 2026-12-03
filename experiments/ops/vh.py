@@ -7,7 +7,8 @@ Khái niệm: Mỗi kịch bản gây một thay đổi hoặc sự cố trong k
     - vh2c: đối chứng kiểu web (`maxSurge: 1`) khi hết GPU: mong đợi rollout KẸT, pod mới Pending.
     - vh3-delete: `kubectl delete pod` khi còn pod khác phục vụ (tự nâng min lên 2 nếu chỉ có 1 pod):
       graceful shutdown, mong đợi 0 lỗi.
-    - vh3-kill: `kill -9` tiến trình con của vLLM: mong đợi container restart, chỉ lỗi request trên pod đó.
+    - vh3-kill: `kill -9` tiến trình con của vLLM (tự nâng min lên 2 nếu chỉ có 1 pod): mong đợi container
+      restart, chỉ lỗi request trên pod đó.
     - vh3-drain: `kubectl drain` một node (cần ≥ 2 node, nên chỉ ở nhà hoặc simulator).
     - vh4: NetworkPolicy chặn KEDA → Prometheus: mong đợi fallback lên max trong ≤ 30 s (N6), gỡ chặn thì hết.
     - vh2-git: như vh2a nhưng mọi thay đổi đi qua Git (ADR-007 D2, Vận hành §5.3, §5.4), chỉ trên kind có
@@ -185,6 +186,8 @@ def grade(scenario: str, load: dict[str, Any], facts: dict[str, Any]) -> list[st
         why.append("rollout kiểu web không bị kẹt như phân tích")
     if scenario == "vh3-kill" and not facts.get("restarted"):
         why.append("container không restart: lệnh kill không có tác dụng trên cluster này")
+    if scenario == "vh3-kill" and facts.get("ready_before", 2) < 2:
+        why.append("chỉ có 1 pod Ready lúc kill: lỗi gồm cả request không còn pod nào nhận, không tách được")
     if scenario == "vh4":
         t = facts.get("fallback_s")
         if facts.get("replicas_before", 0) >= facts.get("max_replicas", 0):
@@ -472,8 +475,37 @@ def vh3_delete(o: Ops) -> dict[str, Any]:
 def vh3_kill(o: Ops) -> dict[str, Any]:
     """Giết mọi tiến trình con trong container. Lưu ý: trong PID namespace, PID 1 bỏ qua cả SIGKILL gửi từ bên
     trong, nên không `kill -9 1` được. vLLM chạy engine ở tiến trình con; simulator chỉ có một tiến trình nên
-    lệnh không có tác dụng và kịch bản báo không đạt, đúng là chưa kiểm được."""
-    pod = o.ready_names()[0]
+    lệnh không có tác dụng và kịch bản báo không đạt, đúng là chưa kiểm được.
+
+    Như vh3-delete, khi chỉ có 1 pod Ready thì nâng min lên 2 trước: V2 (19/11) kill pod duy nhất nên 117/129
+    lỗi là lỗi kết nối trong 67 s không còn pod nào, không phân biệt được với lỗi của request đang chạy trên
+    pod bị kill (Môi trường §13: "chỉ lỗi các request đang chạy trên pod đó"). Luôn trả min về 1 sau đó."""
+    ready = o.ready_names()
+    if not ready:
+        raise RuntimeError("không có pod Ready để kill")
+    raised = len(ready) < 2
+    try:
+        if raised:
+            if o.max_replicas < 2:
+                raise RuntimeError("cần ≥ 2 pod để kill một pod mà còn pod phục vụ, nhưng max replica là 1")
+            o.scale_min(2)
+            o.mark("min_replicas_2")
+            second = o.wait_ready(2, 900)
+            o.mark("two_ready", waited_s=second)
+            if second is None:
+                raise RuntimeError("không lên được 2 pod Ready trong 900 s")
+            ready = o.ready_names()
+        facts = _kill_and_wait(o, ready[0])
+    finally:
+        if raised:
+            o.scale_min(1)  # kể cả khi lỗi giữa chừng: không để cluster kẹt ở min 2
+            o.mark("min_replicas_1")
+    facts["ready_before"] = len(ready)
+    return facts
+
+
+def _kill_and_wait(o: Ops, pod: str) -> dict[str, Any]:
+    """Kill mọi tiến trình con trong container của `pod`, chờ container restart và Ready lại."""
     before = o.kube.get_json("pod", pod, "-n", o.ns)["status"]["containerStatuses"][0]["restartCount"]
     # /proc/[0-9]*: mọi tiến trình; bỏ PID 1 và chính shell ($$); ${p##*/} = phần sau dấu / cuối, tức PID.
     script = (
@@ -573,6 +605,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rate", type=float, required=True, help="Tải nền, req/s (nên khoảng 0,5 C)")
     p.add_argument("--duration", type=float, help="Thời lượng tải, giây (mặc định theo kịch bản)")
     p.add_argument("--block-s", type=float, default=300, help="vh4: thời gian chặn Prometheus, giây")
+    # vh2c: chờ rollout kẹt bao lâu trước khi khôi phục. Mặc định 300 s; 660 s để thấy LLMPodPending kêu
+    # (quy tắc có for: 10m, cộng chu kỳ tính rule), V3 luận điểm LĐ7a.
+    p.add_argument("--stuck-s", type=float, default=300, help="vh2c: chờ kẹt bao lâu, giây")
     p.add_argument("--context")
     p.add_argument("--max-replicas", type=int, help="Mặc định: max_replicas của A2 trong ma trận")
     p.add_argument("--git-worktree", type=Path, help="vh2-git: worktree ở nhánh Argo CD theo dõi")
@@ -676,6 +711,8 @@ def main(argv: list[str] | None = None) -> int:
             facts = vh3_drain(ops, drain_node)
         elif a.scenario == "vh4":
             facts = vh4(ops, a.block_s)
+        elif a.scenario == "vh2c":
+            facts = vh2c(ops, a.stuck_s)
         elif git:
             # Máy tạo tải bắt đầu gửi sau mốc load_started (pod còn phải cài thư viện), nên mốc này + duration
             # là lúc sớm nhất nó ngừng
