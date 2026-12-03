@@ -528,3 +528,25 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
 - **Thao tác:** `make alertmanager-secret CTX=kind-llm-sim` (Secret thật từ `.env`, thay token giả); áp `common/autoscaling/tests/block-keda-to-prometheus.yaml` 17:16:40, gỡ ≈ 17:19:20.
 - **Kết quả:** `KedaScalerErrors` (page) firing 17:18:05; tin firing tới Telegram ≤ 132 s sau khi áp policy; tin resolved ≈ 4 phút sau khi gỡ (`group_interval` 5 phút). Alertmanager: 2 tin gửi, 0 lỗi.
 - **Trạng thái sau:** không còn NetworkPolicy; ScaledObject `vllm-a2` Ready, không fallback, min 1 max 3. Secret `alertmanager-telegram` giữ token thật (chỉ ở cluster kind cục bộ). Chi tiết ở [nhật ký Trình tuần 08](lam-viec/trinh/tuan-08.md).
+
+## 2026-12-04 – Sổ chi phí thuê GPU (Vast), lấy từ API tính tiền
+
+- **Nguồn:** `vastai show invoices-v1 --charges` lấy lúc 04/12 ~01:00 (bản JSON: `runs/v3-evidence/vast-charges.json`, không commit). Đây là số Vast **thực trừ vào credit** theo từng instance, gồm GPU, ổ đĩa và băng thông; không phải ước tính theo giờ như các mục trước.
+- **Theo phiên** (USD; "máy thử" = instance thuê vài phút để kiểm rồi bỏ):
+
+| Ngày | Phiên | Instance chính (giờ GPU × giá/giờ) | Máy chính | Máy thử | Cộng |
+|---|---|---|---|---|---|
+| 08/11 | Thử đầu (2 × RTX 5060 Ti) | 3,77 h × 0,267 | 1,149 | | |
+| 08/11 | V1 (4 × RTX A4000) | 3,10 h × 0,587 | 1,893 | 0,122 (2 máy) | 3,164 |
+| 13/11 | Chọn máy (không có mục riêng) | – | – | 0,438 (7 máy) | 0,438 |
+| 15/11 | Chọn máy | 0,38 h × 0,480 | – | 0,195 | 0,195 |
+| 16/11 | Phiên thử code (2 × RTX 4000 Ada) | 4,45 h × 0,453 | 2,180 | 0,419 (6 máy) | 2,599 |
+| 18–19/11 | **V2** (4 × RTX 4060 Ti) | 12,19 h × 1,163; ổ 18,66 h | 14,846 | 0,224 (5 máy, có 4 × 4090 bỏ) | 15,070 |
+| 03–04/12 | **V3** (4 × RTX 4070 SUPER) | 2,28 h × 0,747 **tới 00:00 UTC 04/12, phiên còn chạy** | 1,761 | 0,014 | 1,775 (chưa đủ) |
+| | **Tổng tới 04/12 ~01:00** | | | | **23,24** |
+
+- **Nhận xét:**
+  - V2 chiếm 65% tổng. Ổ đĩa tính 18,66 giờ so với 12,19 giờ GPU: VM `poweroff` lúc 02:05 ngày 19/11 nhưng instance chỉ bị xoá muộn hơn khoảng 6,5 giờ, trong thời gian đó vẫn tính tiền ổ (nhỏ, khoảng 0,24 USD).
+  - Máy thử (thuê để kiểm SSH, mạng, ổ rồi bỏ) tổng khoảng 1,4 USD, khoảng 6% tổng.
+  - Giá/giờ ở bảng là giá on-demand niêm yết trên Vast tại thời điểm thuê, trùng `dph_total` mà API trả về cho instance đang chạy (V3: 0,771 USD/giờ gồm cả ổ).
+- **Còn thiếu:** số cuối của V3 (VM tự huỷ sau khi autopilot xong; `release-vm.sh` ghi số giờ và chi phí ước tính vào `.vast/cost.log`). Hoá đơn ngày 04/12 của Vast có sau 07:00 sáng 04/12, cập nhật dòng V3 khi có.
