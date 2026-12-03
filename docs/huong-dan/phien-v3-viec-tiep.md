@@ -7,6 +7,10 @@ Trạng thái lúc viết (04/12 ~01:05):
 - Watchdog huỷ VM lúc 04:15 nếu máy còn. Credit Vast đủ tới khoảng 04:50.
 - `runs/v3-evidence/poweroff-after.sh` tắt PC dev 2 phút sau khi VM đã huỷ và autopilot xong (chậm nhất 04:27). Theo yêu cầu của Quang.
 
+## 0. Trạng thái cuối (04/12 ~02:45)
+
+VM đã huỷ (kiểm `vastai show instances` rỗng lúc ~02:40) sau sự cố `destroy` thiếu `-y` (xem sổ chi phí trong `docs/nhat-ky/van-hanh.md`). `alerts.json` có 96 chuỗi; sha256 của 333 file ở `runs/v3-evidence/sha256.txt` (tính trước khi sửa `release-vm.sh` và trước các file log cuối). Watchdog, bộ ghi GPU đã dừng. Phần §1 dưới đây chỉ còn: xoá API key Vast và `.env.vastapi`.
+
 ## 1. Kiểm trước tiên
 
 ```bash
