@@ -1,7 +1,7 @@
 <!-- Mục đích: Phụ lục E, số liệu từng lượt của phiên đo V2 (ĐG2, cảnh báo VH6, ĐG3, các kịch bản VH), mà mục 5.3, 5.4, 5.5 và 5.6 dẫn tới. Người viết: Trình. -->
 <!-- Số lấy ngày 27/11/2026: Bảng E.1–E.3 sinh bằng script tạm đọc analysis/figures/v2-dg2/runs.csv và alerts.csv (do analysis/build_tables.py tạo từ runs/v2-vm/v2-dg2/), làm tròn theo quy tắc viết; Bảng E.4 lấy từ comment đầu 05-04-cold-start.md (đã soát số 24/11, nguồn summary.txt và vllm_log.json của 5 lượt trong runs/v2-vm/dg3-v2-4060ti/); Bảng E.5 đọc lại summary.json và timeline.json trong runs/v2-vm/ops-*-20261118-*/. Dữ liệu thô không nằm trong Git (đóng gói bộ dữ liệu là việc P4, Kế hoạch §10.6). Không đưa vào: bảng nghiệm thu đầy đủ kèm cột Ghi chú (bản nháp commit bb14810), các lượt chạy thử trên máy 2 × RTX 4000 Ada và simulator, bảng kiểm chứng LT1–LT8. -->
 
-# Phụ lục E. Số liệu từng lượt của phiên đo V2 {.unnumbered}
+# Phụ lục E. Số liệu từng lượt {.unnumbered}
 
 Phụ lục này ghi số của từng lượt trong phiên đo V2 (4 × RTX 4060 Ti, model 3B, ngày 18–19/11/2026), mà chương 5 chỉ báo cáo theo ô hoặc theo khoảng giá trị. Số của Bảng E.1–E.3 lấy từ các bảng mà script trong thư mục `analysis/` của repository dựng từ dữ liệu thô. Số của Bảng E.4 và E.5 đọc từ file kết quả của từng lượt. Thời điểm trong các bảng tính bằng giây kể từ lúc máy tạo tải bắt đầu gửi request của lượt đó.
 <!-- nguồn: nhật ký Quang tuần 07 mục 18/11 và 19/11 (V2: 4 × RTX 4060 Ti; ĐG2 17/17 lượt hợp lệ; VH; ĐG3 đo lại); analysis/figures/v2-dg2/runs.csv (cột t0_unix, model và image ghi trong metadata của lượt) -->
@@ -112,3 +112,36 @@ Bảng E.5 ghi các lượt kịch bản vận hành chạy trên V2, mỗi kị
 | VH3, kill | `kill -9` tiến trình vLLM trong container | 1.041 / 129 | Container Ready lại sau 67,4 s | 70 lỗi kết nối, 47 timeout kết nối, 11 lỗi stream, 1 lỗi HTTP |
 | VH4 | Chặn KEDA tới Prometheus 301 s | 1.263 / 0 | Fallback sau 16,8 s | Lên 4 replica; thoát fallback trong không quá 5,3 s sau khi gỡ chặn |
 <!-- nguồn: ops-vh2a-20261118-164653/summary.json (2077 / 0, rollout_s 141,39, replicas_before 1), timeline.json (min_replicas_2, two_ready trước rollout_start; experiments/ops/vh.py vh2a); ops-vh2b-20261118-170715/summary.json (4229 / 0, rollout_s 371,55), timeline.json (all_gpus_filling replicas 4); ops-vh2c-20261118-174729/summary.json (2077 / 0, rollout_stuck true, pending_pods 1), timeline.json (rollout_start → after_wait 300,5 s, after_wait → restored 379,1 s); experiments/ops/vh.py (vh2c: set_strategy(1, 0)); ops-vh3-delete-20261118-180750/summary.json (1351 / 0, replace_s 67,38, ready_before 2); ops-vh3-kill-20261118-182107/summary.json (1041 / 129, by_error ConnectError 70, ConnectTimeout 47, StreamError 11, HTTPStatus 1; recover_s 67,45); ops-vh4-20261118-183127/summary.json (1263 / 0, fallback_s 16,80, max_replicas 4), timeline.json (block_prometheus → unblocked 301,0 s, unblocked → signal_back 5,31 s) -->
+
+## E.6. Phiên lặp lại V3
+
+Các bảng E.1–E.5 ghi phiên đo chính V2. Bảng E.6 và E.7 ghi số của phiên lặp lại V3 trên 4 × RTX 4070 SUPER (mục 5.8), mỗi ô một lượt. Cách tính giống các bảng trên.
+<!-- nguồn: docs/adr/008-phien-v3-lap-lai-sau-dong-bang.md; envs/cloud/experiments/matrix-dg1-v3.yaml, matrix-v3.yaml (mỗi ô 1 lượt); analysis.build_tables trên runs/v3-4070s (cùng công cụ với V2) -->
+
+**Bảng E.6.** ĐG1 trên một replica (phiên V3), theo thứ tự λ. B: số request đang chạy và đang chờ trung bình (vLLM). Thứ tự đo thực tế: 3; 4,5; 6; 7; 8; 6,25; 6,5; 6,75.
+
+| λ (req/s) | SLO attainment (%) | TTFT p95 (s) | TPOT p95 (ms) | B | Đang chờ TB |
+|---|---|---|---|---|---|
+| 3 | 100,0 | 0,21 | 21,8 | 14,6 | 0 |
+| 4,5 | 100,0 | 0,29 | 28,2 | 27,8 | 0 |
+| 6 | 100,0 | 0,99 | 37,3 | 48,2 | 0,8 |
+| 6,25 | 99,4 | 1,70 | 38,2 | 54,5 | 1,3 |
+| 6,5 | 91,1 | 2,94 | 38,8 | 64,0 | 4,3 |
+| 6,75 | 17,1 | 8,43 | 38,9 | 90,0 | 26,3 |
+| 7 | 0,1 | 18,8 | 39,0 | 129,8 | 66,0 |
+| 8 | 0,0 | 58,9 | 38,7 | 284,6 | 221,2 |
+
+<!-- nguồn: runs/dg1-v3-4070s/capacity.json, curves (lambda_rps, slo_attainment, ttft_p95_s, tpot_p95_s, B_server, waiting_mean; C 6.25, B_star 54.5); thứ tự đo theo nhật ký Quang tuần 09 mục 03/04-12; mức 7 và 8 có dirty: true trong metadata.json (chỉ thêm mức, không đổi tham số, commit 7cfd325 ngay sau) -->
+
+**Bảng E.7.** ĐG2 và các kịch bản vận hành của phiên V3. SLO attainment và TTFT p95 tính trên các pha được chấm, số request, lỗi và GPU-giờ tính trên cả kịch bản.
+
+| Lượt | Request gửi / lỗi | SLO attainment (%) | TTFT p95 (s) | GPU-giờ | Replica Ready | Ghi chú |
+|---|---|---|---|---|---|---|
+| A1 × KB1 | 2.197 / 0 | 100,0 | 0,16 | 0,701 | 3,07 | Lên 4 replica |
+| A2 × KB1 | 2.197 / 0 | 100,0 | 0,22 | 0,200 | 1,00 | Giữ 1 replica |
+| A2 × KB2 | 13.932 / 713 | 72,9 | 86,2 | 1,204 | 2,75 | Pha tăng đột ngột 66,8%; lỗi đều là timeout; 1 page |
+| VH2b | 3.753 / 0 | – | – | – | – | Rolling update 4 pod, pod cũ biến mất 25–30 s sau lệnh xoá |
+| VH2c | 4.708 / 0 | – | – | – | – | Rolling update kẹt; `LLMPodPending` firing sau 10 phút Pending |
+| VH3, kill | 1.842 / 17 | – | – | – | – | Kill khi có 2 pod Ready; container Ready lại sau 93 s |
+
+<!-- nguồn: runs/v3-4070s/tables/runs.csv (n_sent, n_error, slo_attainment, ttft_p95_s, gpu_h, replicas_ready_mean, pages), phases.csv (A2-KB2-1 spike 0,6676, Timeout=713); runs/v3-evidence/vh-vh2b.txt (3753 / 0, rollout_s 512,6), watch-vh2b/pods.tsv (25,2–29,6 s); vh-vh2c.txt (4708 / 0, rollout_stuck true), alerts.json (LLMPodPending firing 02:03:45 sau pending 01:53:45); vh-vh3-kill.txt (1842 / 17, ready_before 2, Ready lại sau 93 s). VH4 của V3 không đưa vào (quyết định của Quang 04/12) -->
