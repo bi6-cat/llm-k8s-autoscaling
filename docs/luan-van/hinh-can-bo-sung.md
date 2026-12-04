@@ -15,11 +15,26 @@ Kế hoạch phiên thuê máy để lấy ảnh và video: [phien-minh-hoa-4gpu
 | [ ] | 1 | Phụ lục G, thay G.1 (dòng 17) | Đoạn G.1 dòng 14 | A2 | "Dashboard Serving và GPU lúc đỉnh tải của lượt A2 × KB2 (phiên V3): hàng đợi dồn ở pod có sẵn, bốn GPU đều bận." |
 | [ ] | 1 | Phụ lục G, thay G.3 (dòng 37) | Đoạn G.3 dòng 34 | A3 | "Dashboard SLO và chi phí sau lượt A2 × KB2 (phiên V3): burn rate vượt 4 và cảnh báo `LLMSLOBurnFast` kêu." |
 | [ ] | 1 | 5.3.3, ngay sau đoạn giải thích Hình 5.2 ([05-03-autoscaling-so-voi-tinh.md](05-03-autoscaling-so-voi-tinh.md) mục 5.3.3, đoạn "Hình 5.2 cho thấy nguyên nhân là hàng đợi dồn vào pod có sẵn") | Thêm một câu dẫn: "Phụ lục G có ảnh dashboard của một lượt tương tự trên GPU thật." | A2 (đặt ở phụ lục, chỉ dẫn chéo) | Không thêm hình vào thân bài; Hình 5.2 đã vẽ từ số V2 |
-| [ ] | 1 | 4.6.2, cuối đoạn kiểm định tuyến ([04-06-giam-sat-canh-bao.md](04-06-giam-sat-canh-bao.md) mục 4.6.2, đoạn "Bước sau chạy cả chuỗi thật trên simulator") hoặc 5.5.3 | Câu dẫn mới: "Hình 4.x là tin page và tin báo hết mà người trực nhận trên Telegram." | A4 | "Tin cảnh báo `LLMSLOBurnFast` (đang kêu và đã hết) gửi tới Telegram từ VM thuê (phiên V3, dd/12/2026)." Ảnh nhỏ, nửa trang |
+| – | – | ~~4.6.2: ảnh Telegram A4~~ bỏ: phiên V3 không có `.env` nên Alertmanager không gửi được tin | – | A4 | – |
 | [ ] | 2 | 5.3.1, sau đoạn "Trong ma trận so sánh, hành vi này làm A1 chạy gần như cấu hình tĩnh" | Câu dẫn tới hình | A5 + A6 ghép đôi | "Số replica của A1 (trái) và A2 (phải) với cùng tải 0,5 C (phiên V3): A1 lên 4 replica, A2 giữ 1." Nếu thiếu chỗ: đưa vào Phụ lục G và dẫn chéo |
-| [ ] | 2 | 5.5.2, đoạn VH4 ([05-05-kich-ban-van-hanh.md](05-05-kich-ban-van-hanh.md) dòng 45 trở đi) | Câu dẫn | A7 | Đưa vào Phụ lục G (G.4), thân bài chỉ dẫn chéo |
-| [ ] | 2 | 5.5.1, đoạn VH2 ca (b) | Câu dẫn | A8 | Như A7, đặt ở Phụ lục G (G.5) |
+| – | – | ~~5.5.2: ảnh VH4 (A7)~~ bỏ: VH4 trên V3 không kiểm được bước lên 4 replica | – | A7 | – |
+| [ ] | 2 | 5.5.1, đoạn VH2 ca (b) | Câu dẫn | A8 | Đặt ở Phụ lục G, thân bài chỉ dẫn chéo |
 | – | – | Video bảo vệ: bỏ, không quay (quyết định 03/12) | – | V1, V2 | – |
+
+### Ảnh đã có từ phiên V3 (04/12/2026)
+
+Ảnh chép sẵn ở `docs/images/anh-chup/`; ảnh thô và khoảng thời gian từng ảnh ở `runs/v3-evidence/shots/INDEX.tsv`. Cột đầu bảng trên vẫn là "đã chèn vào luận văn chưa".
+
+| Mã | File | Ghi chú |
+|---|---|---|
+| A1 | `v3-a1-autoscaling-a2kb2.png` | 1 → 4 → 1; cold start 3 pod mới 1,50–1,67 phút |
+| A2 | `v3-a2-serving-gpu-a2kb2.png` | phút 3–16; hàng đợi chỉ ở pod cũ (đỉnh ~1100), 4 GPU 100% |
+| A3 | `v3-a3-slo-cost-a2kb2.png` | `LLMSLOBurnFast` firing, ngân sách lỗi TTFT −389% |
+| A5 | `v3-a5-autoscaling-a1kb1.png` | A1 lên 4 replica ở 0,5 C |
+| A6 | `v3-a6-autoscaling-a2kb1.png` | A2 giữ 1 replica cùng tải |
+| A8 | `v3-a8-autoscaling-vh2b.png` | rolling update 4 pod, không Pending |
+| mới | `v3-dg1-serving-gpu.png` | 8 mức ĐG1 trên một trục; GPU util 100% từ 3 req/s; preemption 0. Cho 5.8 |
+| mới | `v3-vh2c-slo-cost-alerts.png` | `LLMPodPending` pending → firing đúng 10 phút, SLO vẫn 100%. Cho 5.5.1 |
 
 ## 2. Hình đã có trong repo nhưng chưa chèn (không cần thuê máy)
 
