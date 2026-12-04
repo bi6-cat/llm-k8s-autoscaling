@@ -11,14 +11,14 @@ Kế hoạch phiên thuê máy để lấy ảnh và video: [phien-minh-hoa-4gpu
 
 | | Ưu tiên | Chèn vào | Nhắc trước hình ở đâu | Ảnh | Chú thích mẫu |
 |---|---|---|---|---|---|
-| [ ] | 1 | Phụ lục G, thay G.2 ([g-anh-dashboard-sim.md](phu-luc/g-anh-dashboard-sim.md) dòng 27) | Đoạn G.2 dòng 24 | A1 | "Dashboard Autoscaling trong một lượt A2 × KB2 trên VM 4 × RTX 4070 SUPER (phiên V3, 04/12/2026): số replica đi từ 1 lên 4 rồi về 1." |
-| [ ] | 1 | Phụ lục G, thay G.1 (dòng 17) | Đoạn G.1 dòng 14 | A2 | "Dashboard Serving và GPU lúc đỉnh tải của lượt A2 × KB2 (phiên V3): hàng đợi dồn ở pod có sẵn, bốn GPU đều bận." |
-| [ ] | 1 | Phụ lục G, thay G.3 (dòng 37) | Đoạn G.3 dòng 34 | A3 | "Dashboard SLO và chi phí sau lượt A2 × KB2 (phiên V3): burn rate vượt 4 và cảnh báo `LLMSLOBurnFast` kêu." |
-| [ ] | 1 | 5.3.3, ngay sau đoạn giải thích Hình 5.2 ([05-03-autoscaling-so-voi-tinh.md](05-03-autoscaling-so-voi-tinh.md) mục 5.3.3, đoạn "Hình 5.2 cho thấy nguyên nhân là hàng đợi dồn vào pod có sẵn") | Thêm một câu dẫn: "Phụ lục G có ảnh dashboard của một lượt tương tự trên GPU thật." | A2 (đặt ở phụ lục, chỉ dẫn chéo) | Không thêm hình vào thân bài; Hình 5.2 đã vẽ từ số V2 |
+| [x] | 1 | Phụ lục G, thay G.2 ([g-anh-dashboard.md](phu-luc/g-anh-dashboard.md) dòng 27) | Đoạn G.2 dòng 24 | A1 | "Dashboard Autoscaling trong một lượt A2 × KB2 trên VM 4 × RTX 4070 SUPER (phiên V3, 04/12/2026): số replica đi từ 1 lên 4 rồi về 1." |
+| [x] | 1 | Phụ lục G, thay G.1 (dòng 17) | Đoạn G.1 dòng 14 | A2 | "Dashboard Serving và GPU lúc đỉnh tải của lượt A2 × KB2 (phiên V3): hàng đợi dồn ở pod có sẵn, bốn GPU đều bận." |
+| [x] | 1 | Phụ lục G, thay G.3 (dòng 37) | Đoạn G.3 dòng 34 | A3 | "Dashboard SLO và chi phí sau lượt A2 × KB2 (phiên V3): burn rate vượt 4 và cảnh báo `LLMSLOBurnFast` kêu." |
+| [x] | 1 | 5.3.3, ngay sau đoạn giải thích Hình 5.2 ([05-03-autoscaling-so-voi-tinh.md](05-03-autoscaling-so-voi-tinh.md) mục 5.3.3, đoạn "Hình 5.2 cho thấy nguyên nhân là hàng đợi dồn vào pod có sẵn") | Thêm một câu dẫn: "Phụ lục G có ảnh dashboard của một lượt tương tự trên GPU thật." | A2 (đặt ở phụ lục, chỉ dẫn chéo) | Không thêm hình vào thân bài; Hình 5.2 đã vẽ từ số V2 |
 | – | – | ~~4.6.2: ảnh Telegram A4~~ bỏ: phiên V3 không có `.env` nên Alertmanager không gửi được tin | – | A4 | – |
-| [ ] | 2 | 5.3.1, sau đoạn "Trong ma trận so sánh, hành vi này làm A1 chạy gần như cấu hình tĩnh" | Câu dẫn tới hình | A5 + A6 ghép đôi | "Số replica của A1 (trái) và A2 (phải) với cùng tải 0,5 C (phiên V3): A1 lên 4 replica, A2 giữ 1." Nếu thiếu chỗ: đưa vào Phụ lục G và dẫn chéo |
+| [x] | 2 | 5.3.1, sau đoạn "Trong ma trận so sánh, hành vi này làm A1 chạy gần như cấu hình tĩnh" | Câu dẫn tới hình | A5 + A6 ghép đôi | "Số replica của A1 (trái) và A2 (phải) với cùng tải 0,5 C (phiên V3): A1 lên 4 replica, A2 giữ 1." Nếu thiếu chỗ: đưa vào Phụ lục G và dẫn chéo |
 | – | – | ~~5.5.2: ảnh VH4 (A7)~~ bỏ: VH4 trên V3 không kiểm được bước lên 4 replica | – | A7 | – |
-| [ ] | 2 | 5.5.1, đoạn VH2 ca (b) | Câu dẫn | A8 | Đặt ở Phụ lục G, thân bài chỉ dẫn chéo |
+| – | – | 5.5.1, đoạn VH2 ca (b) | Câu dẫn | A8 | Đặt ở Phụ lục G, thân bài chỉ dẫn chéo | Bỏ 04/12: Phụ lục G đủ dài; số VH2b đã ở 5.8 và 5.5.1.
 | – | – | Video bảo vệ: bỏ, không quay (quyết định 03/12) | – | V1, V2 | – |
 
 ### Ảnh đã có từ phiên V3 (04/12/2026)
@@ -60,13 +60,13 @@ Chỉ sửa khi đã có ít nhất A1–A3. Nếu phiên MH không làm đượ
 
 | | File, vị trí | Hiện viết | Sửa thành (gợi ý) |
 |---|---|---|---|
-| [ ] | [01-02-muc-tieu-pham-vi.md](01-02-muc-tieu-pham-vi.md) dòng 41 | "Dữ liệu của phiên đo chính được đóng băng trước khi viết chương đánh giá, và phép thử bổ sung sau đó chạy trên simulator." | Thêm: "…; riêng ảnh dashboard và video minh hoạ được chụp trong một lần thuê máy ngắn sau ngày đóng băng, không dùng làm số đo." |
-| [ ] | [04-06-giam-sat-canh-bao.md](04-06-giam-sat-canh-bao.md) dòng 31 (mục 4.6.1, đoạn sau Bảng 4.6) | "Ở máy nhà, Argo CD đã áp đủ ba bộ quy tắc và ba ConfigMap dashboard, nhưng nhóm chưa chụp được dashboard khi chạy trên GPU thật. Yêu cầu về ba dashboard vì vậy mới đạt một phần. Phụ lục G có ảnh ba dashboard chụp trên simulator…" | "Phụ lục G có ảnh ba dashboard chụp trên VM 4 GPU trong một lượt scale từ 1 lên 4 replica." Giữ câu về simulator nếu vẫn giữ ảnh simulator |
-| [ ] | [05-06-bang-nghiem-thu.md](05-06-bang-nghiem-thu.md) dòng 21 (Bảng 5.4, dòng F5) | "Đủ 3 dashboard, ảnh trên simulator ở Phụ lục G; chưa chụp trên GPU thật" · "Đạt một phần" | "Đủ 3 dashboard, ảnh trên GPU thật ở Phụ lục G" · "Đạt" |
-| [ ] | [05-06-bang-nghiem-thu.md](05-06-bang-nghiem-thu.md) dòng 52 | "Nhóm cũng chưa chụp dashboard trên GPU thật…" | Bỏ vế này |
-| [ ] | [05-06-bang-nghiem-thu.md](05-06-bang-nghiem-thu.md) dòng 22 (F6) | "Tin page và tin báo hết tới bot thật trên simulator; trong V2 chưa gửi được" | Nếu có A4: thêm "và từ VM thuê (phiên minh hoạ)" |
-| [ ] | [06-01-ket-luan.md](06-01-ket-luan.md) dòng 8 | "Phần còn thiếu nằm ở khâu kiểm chứng, ví dụ chưa chụp dashboard trên GPU thật và chưa có tổng chi phí thuê." | "…ví dụ T7 chưa chạy và chưa có tổng chi phí thuê." Sửa cả comment nguồn ở dòng 10 |
-| [ ] | [00-00-mo-dau.md](00-00-mo-dau.md) dòng 44 | "…cùng ảnh chụp dashboard trên simulator." | "…cùng ảnh chụp dashboard." |
-| [ ] | [phu-luc/g-anh-dashboard-sim.md](phu-luc/g-anh-dashboard-sim.md) toàn file | Tiêu đề "Phụ lục G. Ảnh chụp dashboard trên simulator"; đoạn mở đầu giải thích vì sao dùng simulator | Đổi tên file và tiêu đề thành "Phụ lục G. Ảnh chụp dashboard"; viết lại đoạn mở đầu (phiên MH là gì, vì sao sau ngày đóng băng, số trong ảnh không dùng làm số đo); thêm G.4, G.5 nếu có A7, A8. Ảnh simulator: bỏ, hoặc giữ một ảnh để so khi không có GPU (hàng GPU "No data") |
-| [ ] | [05-07-han-che-phep-do.md](05-07-han-che-phep-do.md) | Không nhắc phiên MH | Thêm một câu: ảnh ở Phụ lục G từ một lượt khác V2, nên số trên ảnh có thể khác Bảng 5.2 |
-| [ ] | Danh mục mã định danh ([phan-dau/02-*.md](phan-dau/)) | Có V0, V1, V2 | Thêm dòng "MH: lần thuê VM 4 GPU sau ngày đóng băng, chỉ để chụp ảnh và quay video; Phụ lục G" |
+| [x] | [01-02-muc-tieu-pham-vi.md](01-02-muc-tieu-pham-vi.md) dòng 41 | "Dữ liệu của phiên đo chính được đóng băng trước khi viết chương đánh giá, và phép thử bổ sung sau đó chạy trên simulator." | Thêm: "…; riêng ảnh dashboard và video minh hoạ được chụp trong một lần thuê máy ngắn sau ngày đóng băng, không dùng làm số đo." |
+| [x] | [04-06-giam-sat-canh-bao.md](04-06-giam-sat-canh-bao.md) dòng 31 (mục 4.6.1, đoạn sau Bảng 4.6) | "Ở máy nhà, Argo CD đã áp đủ ba bộ quy tắc và ba ConfigMap dashboard, nhưng nhóm chưa chụp được dashboard khi chạy trên GPU thật. Yêu cầu về ba dashboard vì vậy mới đạt một phần. Phụ lục G có ảnh ba dashboard chụp trên simulator…" | "Phụ lục G có ảnh ba dashboard chụp trên VM 4 GPU trong một lượt scale từ 1 lên 4 replica." Giữ câu về simulator nếu vẫn giữ ảnh simulator |
+| [x] | [05-06-bang-nghiem-thu.md](05-06-bang-nghiem-thu.md) dòng 21 (Bảng 5.4, dòng F5) | "Đủ 3 dashboard, ảnh trên simulator ở Phụ lục G; chưa chụp trên GPU thật" · "Đạt một phần" | "Đủ 3 dashboard, ảnh trên GPU thật ở Phụ lục G" · "Đạt" |
+| [x] | [05-06-bang-nghiem-thu.md](05-06-bang-nghiem-thu.md) dòng 52 | "Nhóm cũng chưa chụp dashboard trên GPU thật…" | Bỏ vế này |
+| – | [05-06-bang-nghiem-thu.md](05-06-bang-nghiem-thu.md) dòng 22 (F6) | "Tin page và tin báo hết tới bot thật trên simulator; trong V2 chưa gửi được" | Nếu có A4: thêm "và từ VM thuê (phiên minh hoạ)" | Bỏ: không có A4.
+| [x] | [06-01-ket-luan.md](06-01-ket-luan.md) dòng 8 | "Phần còn thiếu nằm ở khâu kiểm chứng, ví dụ chưa chụp dashboard trên GPU thật và chưa có tổng chi phí thuê." | "…ví dụ T7 chưa chạy và chưa có tổng chi phí thuê." Sửa cả comment nguồn ở dòng 10 |
+| [x] | [00-00-mo-dau.md](00-00-mo-dau.md) dòng 44 | "…cùng ảnh chụp dashboard trên simulator." | "…cùng ảnh chụp dashboard." |
+| [x] | [phu-luc/g-anh-dashboard.md](phu-luc/g-anh-dashboard.md) toàn file | Tiêu đề "Phụ lục G. Ảnh chụp dashboard trên simulator"; đoạn mở đầu giải thích vì sao dùng simulator | Đổi tên file và tiêu đề thành "Phụ lục G. Ảnh chụp dashboard"; viết lại đoạn mở đầu (phiên MH là gì, vì sao sau ngày đóng băng, số trong ảnh không dùng làm số đo); thêm G.4, G.5 nếu có A7, A8. Ảnh simulator: bỏ, hoặc giữ một ảnh để so khi không có GPU (hàng GPU "No data") |
+| [x] | [05-07-han-che-phep-do.md](05-07-han-che-phep-do.md) | Không nhắc phiên MH | Thêm một câu: ảnh ở Phụ lục G từ một lượt khác V2, nên số trên ảnh có thể khác Bảng 5.2 |
+| [x] | Danh mục mã định danh ([phan-dau/02-*.md](phan-dau/)) | Có V0, V1, V2 | Thêm dòng "MH: lần thuê VM 4 GPU sau ngày đóng băng, chỉ để chụp ảnh và quay video; Phụ lục G" |
