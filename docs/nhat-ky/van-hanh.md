@@ -542,8 +542,8 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
 | 15/11 | Chọn máy | 0,38 h × 0,480 | – | 0,195 | 0,195 |
 | 16/11 | Phiên thử code (2 × RTX 4000 Ada) | 4,45 h × 0,453 | 2,180 | 0,419 (6 máy) | 2,599 |
 | 18–19/11 | **V2** (4 × RTX 4060 Ti) | 12,19 h × 1,163; ổ 18,66 h | 14,846 | 0,224 (5 máy, có 4 × 4090 bỏ) | 15,070 |
-| 03–04/12 | **V3** (4 × RTX 4070 SUPER) | 2,28 h × 0,747 **tới 00:00 UTC 04/12, phiên còn chạy** | 1,761 | 0,014 | 1,775 (chưa đủ) |
-| | **Tổng tới 04/12 ~01:00** | | | | **23,24** |
+| 03–04/12 | **V3** (4 × RTX 4070 SUPER) | 4,13 h × 0,747; ổ 4,22 h | 3,187 | 0,014 | 3,201 |
+| | **Tổng cả đồ án** | | | | **24,67** |
 
 - **Nhận xét:**
   - V2 chiếm 65% tổng. Ổ đĩa tính 18,66 giờ so với 12,19 giờ GPU: VM `poweroff` lúc 02:05 ngày 19/11 nhưng instance chỉ bị xoá muộn hơn khoảng 6,5 giờ, trong thời gian đó vẫn tính tiền ổ (nhỏ, khoảng 0,24 USD).
@@ -559,10 +559,12 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
 | V1 (4 × A4000) | 12,38 | 1,89 | 14,24 | 12,39 |
 | Thử code (2 × 4000 Ada) | 8,90 | 2,18 | 10,24 | 8,90 |
 | V2 (4 × 4060 Ti) | 48,76 | 14,85 | 56,09 | 48,78 |
-| **Cộng (chưa có V3)** | **77,58** | **20,07** | **89,25** | **77,61** |
+| V3 (4 × 4070 SUPER) | 16,52 | 3,19 | 19,01 | 16,53 |
+| **Cộng** | **94,10** | **23,26** | **108,26** | **94,14** |
 
-  - Cùng số GPU-giờ, giá on-demand của AWS và GCP cao hơn số thật trên Vast khoảng 3,9–4,5 lần. V3 cộng thêm khi có số giờ cuối (khoảng 20 GPU-giờ, tức khoảng 23 USD theo AWS).
-  - Câu mẫu cho 5.6: "Toàn bộ phép đo trên GPU thuê tốn khoảng 25 USD trên Vast. Với cùng số GPU-giờ, máy 4 × L4 on-demand trên AWS hoặc GCP sẽ tốn khoảng 98–112 USD (giá tra ngày 04/12/2026); đây là ước tính, vì nhóm không chạy trên L4."
+  - Cùng số GPU-giờ, giá on-demand của AWS và GCP cao hơn số thật trên Vast khoảng 4,0–4,7 lần.
+  - Câu mẫu cho 5.6: "Toàn bộ phép đo trên GPU thuê tốn khoảng 25 USD trên Vast. Với cùng số GPU-giờ, máy 4 × L4 on-demand trên AWS hoặc GCP sẽ tốn khoảng 94–108 USD (giá tra ngày 04/12/2026); đây là ước tính, vì nhóm không chạy trên L4."
 - **V3:** instance 63908456 thật sự bị huỷ lúc ~02:40 ngày 04/12 (thuê từ 22:27 ngày 03/12), khoảng 4,2 giờ × 0,771 USD ≈ **3,2 USD** (ước tính theo giờ; hoá đơn Vast có sau 07:00).
 - **Sự cố khi trả máy V3:** `release-vm.sh` gọi `vastai destroy instance <id>` không có `-y`; CLI hỏi `[y/N]`, không có stdin nên in "Aborted." nhưng **vẫn trả mã 0**, script ghi nhầm "ĐÃ HUỶ" và tạo cờ `RELEASED`, làm bộ tắt PC bắt đầu đếm ngược trong khi VM còn chạy. Phát hiện 1 phút sau khi kiểm lại bằng `vastai show instances`; chặn lệnh tắt PC, huỷ lại với `-y`, kiểm danh sách rỗng. Sửa script: thêm `-y` và chỉ coi là xong khi instance không còn trong danh sách. Bài học: kiểm trạng thái sau thao tác, không tin mã thoát của CLI.
-- **Còn thiếu:** số cuối của V3 (VM tự huỷ sau khi autopilot xong; `release-vm.sh` ghi số giờ và chi phí ước tính vào `.vast/cost.log`). Hoá đơn ngày 04/12 của Vast có sau 07:00 sáng 04/12, cập nhật dòng V3 khi có.
+- **Đã đủ (04/12 sáng):** số cuối của V3 lấy từ hoá đơn; dòng dưới giữ để lưu lịch sử.
+- **Trước đó còn thiếu:** số cuối của V3 (VM tự huỷ sau khi autopilot xong; `release-vm.sh` ghi số giờ và chi phí ước tính vào `.vast/cost.log`). Hoá đơn ngày 04/12 của Vast có sau 07:00 sáng 04/12, cập nhật dòng V3 khi có.

@@ -1,6 +1,6 @@
 # ADR-008: Phiên V3, lặp lại thí nghiệm trên GPU thứ hai sau ngày đóng băng
 
-- **Trạng thái:** Đề xuất ngày 03/12/2026 (Quang). Chờ Trình đồng ý; ghi ngày và cách đồng ý vào đây.
+- **Trạng thái:** Chấp nhận. Đề xuất ngày 03/12/2026 (Quang); Trình đồng ý ngày 04/12/2026 qua tin nhắn riêng với Quang.
 - **Người quyết định:** Quang (phần Q2, Q4–Q7), cần Trình đồng ý vì đổi nội dung chương 5 (phần TR7).
 - **Thay thế một phần:** [Kế hoạch §2](../chi-tiet/06-ke-hoach-quan-ly.md) dòng W7: "Sau 22/11 không đo thêm, bất kể kết quả".
 - **Liên quan:** [kịch bản luận điểm V3](../huong-dan/phien-v3-kich-ban-luan-diem.md) (dự đoán ghi trước khi đo, commit `67b38f8`); [kế hoạch phiên minh hoạ](../huong-dan/phien-minh-hoa-4gpu.md); [ADR-007](007-doi-vh1-vh2-f6-n8-khoi-cluster-nha.md) (tiền lệ phép thử chức năng sau ngày đóng băng).
