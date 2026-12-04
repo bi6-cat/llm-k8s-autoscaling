@@ -74,3 +74,10 @@ Tuỳ chọn (ưu tiên thấp, ở nhà, không tốn tiền): ảnh Argo CD H1
 | LĐ7c | VH4 ở 12,5 req/s: A2 đã ở 4 replica **trước** khi chặn nên script chấm FAIL; KEDA vào fallback sau 23 s; 8822 request, 0 lỗi | fallback ≤ 30 s: đạt; "lên 4 replica": **không kiểm được** do chọn tải 2 C (lỗi thiết kế của kịch bản, ghi thẳng ở 5.8; V2 đã kiểm ở 0,5 C) |
 
 Bằng chứng thêm lấy trong đêm: `runs/v3-evidence/gpu-timeline.csv` + `gpu-procs.txt` (nvidia-smi 15 s từ 01:26), `config/` (ScaledObject threshold 44, HPA, Deployment, PrometheusRule, node allocatable `nvidia.com/gpu: 4`, image ID mọi pod; đã kiểm không chứa giá trị bí mật), ảnh thêm: `v3-a3-slo-cost-a2kb2-full.png` (thay A3 cũ), `v3-a2kb2-serving-gpu-full.png`, `v3-a1kb1-slo-cost.png`, `dg1-full-slo-cost.png`, `session-overview-autoscaling.png`, `v3-vh2c-slo-cost-alerts.png`.
+
+## 7. Đã xong sáng 04/12 (số chính thức, thay số sơ bộ ở §6)
+
+- §1–§4 xong, trừ mở PR (lệnh `gh pr create` bị chặn trong phiên agent; Quang tự mở) và đối chiếu giá AWS/GCP với trang chính thức (Quang).
+- Số chính thức (`analysis.build_tables`, `analysis.dg2_a2` trên `runs/v3-4070s`; bảng ở `runs/v3-4070s/tables/`): A2 × KB2 SLO pha spike **66,8%** (đạt 65–90%; ảnh đọc 57% là cửa sổ 5 phút), pod mới Ready 107 s, hàng đợi pod cũ 1124 / pod mới ≤ 13, pod cũ nhận 25,8% request mới; GPU util λ = 3: 99,9%. A1 × KB1 GPU-giờ 0,70, A2 × KB1 0,20 (gấp 3,5). Chi tiết: nhật ký Quang tuần 09, mục 04/12.
+- Quyết định của Quang: phần không đạt của phiên (VH4, ảnh A4, A7) **không đưa vào luận văn**; vẫn giữ trong nhật ký theo AGENTS.md. Dự đoán bị bác bỏ (LĐ1 C vượt khoảng, LĐ3 GPU-giờ 76% < 85%, LĐ8 TTFT p95) vẫn báo cáo ở 5.8 theo ADR-008 E4.
+- Việc tiếp theo: §5 (viết luận văn).
