@@ -568,3 +568,14 @@ Máy của Trình, WSL2 Ubuntu 24.04, kind v0.33.0. Làm theo `envs/sim/README.m
 - **Sự cố khi trả máy V3:** `release-vm.sh` gọi `vastai destroy instance <id>` không có `-y`; CLI hỏi `[y/N]`, không có stdin nên in "Aborted." nhưng **vẫn trả mã 0**, script ghi nhầm "ĐÃ HUỶ" và tạo cờ `RELEASED`, làm bộ tắt PC bắt đầu đếm ngược trong khi VM còn chạy. Phát hiện 1 phút sau khi kiểm lại bằng `vastai show instances`; chặn lệnh tắt PC, huỷ lại với `-y`, kiểm danh sách rỗng. Sửa script: thêm `-y` và chỉ coi là xong khi instance không còn trong danh sách. Bài học: kiểm trạng thái sau thao tác, không tin mã thoát của CLI.
 - **Đã đủ (04/12 sáng):** số cuối của V3 lấy từ hoá đơn; dòng dưới giữ để lưu lịch sử.
 - **Trước đó còn thiếu:** số cuối của V3 (VM tự huỷ sau khi autopilot xong; `release-vm.sh` ghi số giờ và chi phí ước tính vào `.vast/cost.log`). Hoá đơn ngày 04/12 của Vast có sau 07:00 sáng 04/12, cập nhật dòng V3 khi có.
+
+## 2026-12-04 – V3: VH2b, VH2c, VH3 kill, VH4 trên 4 × RTX 4070 SUPER
+
+- **Môi trường:** V3, VM Vast 4 × RTX 4070 SUPER, A2 threshold 44, max 4; tải nền 3,125 req/s (0,5 C, C = 6,25). Chạy bằng `runs/v3-evidence/autopilot.sh`.
+- **VH2b** (01:28–01:49, `--duration 1200`, `pod-watch.sh`): đạt; 3753 request, 0 lỗi; rollout 513 s; mỗi pod cũ biến mất 25–30 s sau khi bị xoá (20 s preStop + vLLM tắt êm).
+- **VH2c** (01:49–02:15, `--stuck-s 660`): đạt; rollout kẹt, 1 pod Pending; `LLMPodPending` firing 02:03:45 (đúng 10 phút), hết 02:05:15; 4708 request, 0 lỗi.
+- **VH3 kill** (02:15–02:25): đạt; min nâng lên 2 trước khi kill (pod thứ hai Ready sau 98 s); 17 lỗi/1842; container Ready lại sau 93 s.
+- **VH4** (02:26–02:38, 12,5 req/s): script chấm FAIL vì A2 đã ở 4 replica trước khi chặn; KEDA vào fallback sau 23 s; 8822 request, 0 lỗi.
+- **Runbook:** không dùng (kịch bản tự khôi phục).
+- **Chi phí:** trong sổ chi phí ở trên (V3 3,201 USD).
+- **Bài học:** kịch bản VH4 cần tải để A2 còn dưới max replica (như V2: 0,5 C); kiểm trạng thái sau `vastai destroy`, không tin mã thoát.

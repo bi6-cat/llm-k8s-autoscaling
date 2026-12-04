@@ -49,3 +49,29 @@
 - **Deviations:** không quay video (quyết định 03/12). T1 đo 5 lần thay vì 10. Thêm mức 7 và 8 theo điểm dừng đã ghi trong kịch bản.
 - **Links:** commit `4a13466`, `7cfd325`, `6d8d6bb`, `d97f8b0`; `runs/v3-evidence/session.log`.
 - **Thesis:** 5.8 (LĐ1, LĐ2, LĐ8), Phụ lục E.6; ảnh `runs/v3-evidence/shots/dg1-full-serving-gpu.png` (8 mức ĐG1 trên một trục) cho 5.8 hoặc Phụ lục G.
+
+## 2026-12-04 – Phiên V3 nửa sau (autopilot), trả máy, chốt số và ảnh
+
+- **Task:** Q2, Q5, Q6, Q7 · **Environment:** V3
+- **Done:**
+  1. `autopilot.sh` (00:44–02:39) chạy A1 × KB1, A2 × KB1, VH2b + `pod-watch.sh`, VH2c, vh3-kill, VH4; lưu `ALERTS` (96 chuỗi), events, log vLLM; sha256 333 file.
+  2. Trong lúc chạy: thêm `gpu-logger.sh` (nvidia-smi 15 s), lưu cấu hình cluster vào `runs/v3-evidence/config/` (không có giá trị bí mật), chụp thêm 6 ảnh theo khoảng tuyệt đối.
+  3. Trả máy: lần gọi `vastai destroy` đầu thiếu `-y` nên không huỷ (xem Incidents); huỷ lại ~02:40, `vastai show instances` rỗng. Tắt PC theo yêu cầu.
+  4. Sáng 04/12: `analysis.build_tables` và `analysis.dg2_a2` trên `runs/v3-4070s`; bảng cảnh báo `runs/v3-evidence/alerts-summary.tsv`; hoá đơn Vast cuối; chép 8 ảnh sang `docs/images/anh-chup/v3-*.png`. ADR-008 chấp nhận (Trình đồng ý qua tin nhắn riêng 04/12).
+- **Results** (so với dự đoán commit `67b38f8`):
+  - LĐ3: GPU util ở λ = 3 (0,48 C) trung bình 99,9%, thấp nhất 97% (đạt). A1 × KB1 lên 4 replica (đạt); GPU-giờ 0,70 (build_tables, cả lượt) / 0,624 (pha chính) = 76% mức tối đa, dự đoán ≥ 85% (không đạt: lượt 12 phút, 5,4 phút đầu đang lên dần).
+  - LĐ4 (A2 × KB2): pod mới đầu tiên Ready 107 s sau khi tải tăng, HPA lên 4 trong 27 s (đạt ≤ 120 s); SLO pha spike 66,8% (dự đoán 65–90%, đạt sát cận dưới; V2 74,8–76,2%); 713 Timeout/11 058 request pha spike = 6,4% (V2 0,6–1,5%); hàng đợi pod cũ đỉnh 1124, pod mới 13/0/0 (đạt ≥ 10 ×); pod cũ nhận 25,8% request mới (đạt 20–30%); 55% request trượt SLO gửi sau khi pod mới đầu tiên Ready. Cả lượt: SLO 72,9%, GPU-giờ 1,20.
+  - LĐ5 (A2 × KB1): 1 replica, SLO 100%, GPU-giờ 0,200 = 25% (đạt đúng); A1 cùng tải 0,70 GPU-giờ, gấp khoảng 3,5 lần.
+  - LĐ6 (VH2b): pod cũ từ deletionTimestamp tới biến mất 25,2–29,6 s (8 pod, hai lần rollout), log có `[shutdown] … Application shutdown complete`; 3753 request, 0 lỗi; rollout 513 s (đạt < 150 s).
+  - LĐ7a (VH2c): `LLMPodPending` pending 01:53:45 → firing 02:03:45 → hết 02:05:15; 4708 request, 0 lỗi (đạt).
+  - LĐ7b (vh3-kill, 2 pod Ready trước khi kill): 17 lỗi/1842 (8 StreamError, 8 ConnectError, 1 HTTPStatus), container Ready lại sau 93 s (đạt < 40; V2 129).
+  - LĐ7d: firing cả phiên: `LLMSLOBurnFast` 5 lần (ĐG1 6,75–8 req/s; A2 × KB2 00:28–00:35; VH4), `KedaScalerErrors` (VH4), `LLMPodPending` (VH2c); không page nào ở A1 × KB1, A2 × KB1, VH2b, vh3-kill. `AlertmanagerFailedToSendAlerts` suốt phiên vì không có `.env`.
+  - Chi phí V3 theo hoá đơn: 3,201 USD (4,13 giờ GPU × 0,747 + ổ + máy thử). Tổng đồ án 24,67 USD.
+- **Incidents:**
+  - VH4 ở 12,5 req/s: A2 đã ở 4 replica trước khi chặn Prometheus nên không thấy bước lên 4; script chấm FAIL (fallback sau 23 s, 8822 request, 0 lỗi). Lỗi chọn tải khi soạn kịch bản. Quang quyết định không đưa vào luận văn.
+  - `vastai destroy instance <id>` không `-y`: CLI hỏi `[y/N]`, "Aborted." nhưng trả mã 0 → script ghi nhầm "ĐÃ HUỶ", bộ tắt PC bắt đầu đếm. Phát hiện sau ~1 phút khi kiểm `vastai show instances`; chặn tắt PC, huỷ lại với `-y`. Sửa `release-vm.sh`.
+  - A1-KB1-1 có `git_dirty: true` (lúc chạy có thay đổi chưa commit ở `docs/`, không phải file cấu hình đo).
+  - `uv run --with pillow` để ghép ảnh bị chặn; xem ảnh từng cái.
+- **Deviations:** VH4 không vào luận văn. Ảnh A4 (Telegram) và A7 bỏ.
+- **Links:** `284b7a8`, `57d2b0f`; `runs/v3-4070s/tables/`; `runs/v3-evidence/`.
+- **Thesis:** 5.8 (LĐ1–LĐ6, LĐ8), 5.5.1 (LĐ6, LĐ7a), 5.5.2 (LĐ7b), 5.5.3 (LĐ7d), 5.6 (chi phí), Phụ lục E.6, G.
