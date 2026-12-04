@@ -144,9 +144,10 @@ Danh mục gồm bốn phần: chữ viết tắt, thuật ngữ, mã định da
 | T1–T7 | Bài kiểm thử autoscaling | Mục 4.3 |
 | V0, V1 | Hai phiên thử trên VM thuê, trước phiên đo chính | Phụ lục C, F |
 | V2 | Phiên đo chính, trên VM thuê 4 × RTX 4060 Ti | Mục 5.1 |
+| V3 | Phiên lặp lại sau ngày chốt số, trên VM thuê 4 × RTX 4070 SUPER | Mục 5.8, Phụ lục G |
 | VH1–VH6 | Kịch bản vận hành | Mục 3.6 |
 
-<!-- nguồn: docs/luan-van/quy-tac-viet.md §4 (bảng mã định danh); cấu hình ở Bảng 3.3; mức cold start ở Bảng 3.6 và mục 3.4 (L1 không dùng); kịch bản tải ở Bảng 3.8; ĐG, VH, LT ở 3.6; T1–T5 ở Bảng 4.4, T6 và T7 ở 4.3 và 5.6; V2 ở 5.1 -->
+<!-- nguồn: docs/luan-van/quy-tac-viet.md §4 (bảng mã định danh); cấu hình ở Bảng 3.3; mức cold start ở Bảng 3.6 và mục 3.4 (L1 không dùng); kịch bản tải ở Bảng 3.8; ĐG, VH, LT ở 3.6; T1–T5 ở Bảng 4.4, T6 và T7 ở 4.3 và 5.6; V2 ở 5.1; V3 ở 5.8 và ADR-008 (thêm 04/12) -->
 
 **Ký hiệu**
 

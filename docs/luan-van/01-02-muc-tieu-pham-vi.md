@@ -38,7 +38,7 @@ Nhóm làm theo vòng qua ba môi trường (mục 3.2). Autoscaling, cảnh bá
 
 <!-- nguồn: docs/chi-tiet/05-moi-truong-danh-gia.md (dòng 6: tầng 1 máy nhà và simulator, PC RTX 5060 8 GB time-slicing 2 GPU replica, model 0,5B, llm-d-inference-sim; dòng 650: số đo hiệu năng không lấy ở máy nhà); 05-01 (máy V2 thực tế 4 × RTX 4060 Ti 16 GB); docs/luan-van/nguon-tu-lieu.md §3 (số đo V2: VM 4 × RTX 4060 Ti 16 GB, Qwen2.5-3B); các phiên thử trước V2: docs/nhat-ky/van-hanh.md mục 08/11 (2 × RTX 5060 Ti; 4 × RTX A4000, V0+V1) và 16/11 (2 × RTX 4000 Ada, chạy thử VH2a, VH3, VH4) -->
 
-Kế hoạch chia theo tuần với năm mốc. Dữ liệu của phiên đo chính được đóng băng trước khi viết chương đánh giá, và phép thử bổ sung sau đó chạy trên simulator. Hai thành viên chia việc theo tính năng: một người phụ trách phần chạy trên GPU, người kia phụ trách autoscaling, giám sát và đánh giá.
+Kế hoạch chia theo tuần với năm mốc. Dữ liệu của phiên đo chính được đóng băng trước khi viết chương đánh giá. Phép thử bổ sung sau đó chạy trên simulator, và một phiên lặp lại trên GPU khác chỉ dùng để kiểm chiều của các kết luận (mục 5.8). Hai thành viên chia việc theo tính năng: một người phụ trách phần chạy trên GPU, người kia phụ trách autoscaling, giám sát và đánh giá.
 
 <!-- nguồn: docs/chi-tiet/06-ke-hoach-quan-ly.md §1 (lịch, mốc M1–M5, đóng băng dữ liệu 22/11), §5.1 (hai người cùng vai trò, chia theo tính năng dọc: "chạy được trên GPU" Q1–Q8, phần autoscaling, giám sát và đo TR1–TR8); phép thử sau đóng băng trên kind: VH2 qua Git (PR #78), N8 dựng lại (PR #76) -->
 

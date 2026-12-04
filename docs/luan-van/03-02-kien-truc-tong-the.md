@@ -38,10 +38,10 @@ GPU thuê tính tiền theo giờ, nên môi trường chia hai tầng (Bảng 3
 
 | Môi trường | Simulator (tầng 1) | Máy chủ cục bộ (tầng 1) | VM thuê (tầng 2) |
 |---|---|---|---|
-| Hạ tầng | kind, không GPU | k3s, RTX 5060 8 GB | k3s, 4 GPU 16 GB |
+| Hạ tầng | kind, không GPU | k3s, RTX 5060 8 GB | k3s, 4 GPU 12–16 GB |
 | Phục vụ | llm-d-inference-sim | vLLM, model 0,5B | vLLM, model 3B |
 | Dùng cho | Kiểm thử autoscaling, vận hành không cần GPU | Chức năng, vận hành | Đánh giá, vận hành |
-<!-- nguồn: docs/chi-tiet/00-thong-so.md §10.1 (PC RTX 5060 8 GB, time-slicing 2 GPU replica từ 06/11), §10.2 (Vast.ai chế độ VM, 4 GPU 16 GB; máy V2 thực tế là 4 × RTX 4060 Ti, ghi ở 5.1 theo nguon-tu-lieu.md dòng 170), §9.3 và mục 3.3 (max: nhà 2, simulator 3, cloud 4); envs/home/serving/patch-vllm.yaml (Qwen/Qwen2.5-0.5B-Instruct); docs/phien-ban.md (model cloud Qwen2.5-3B-Instruct); Makefile (sim-up, home-up, bootstrap, cloud-platform); docs/chi-tiet/05-moi-truong-danh-gia.md §1 (mục đích từng tầng), §2.7 -->
+<!-- nguồn: docs/chi-tiet/00-thong-so.md §10.1 (PC RTX 5060 8 GB, time-slicing 2 GPU replica từ 06/11), §10.2 (Vast.ai chế độ VM, 4 GPU 16 GB; máy V2 thực tế là 4 × RTX 4060 Ti, ghi ở 5.1 theo nguon-tu-lieu.md dòng 170), §9.3 và mục 3.3 (max: nhà 2, simulator 3, cloud 4); envs/home/serving/patch-vllm.yaml (Qwen/Qwen2.5-0.5B-Instruct); docs/phien-ban.md (model cloud Qwen2.5-3B-Instruct); Makefile (sim-up, home-up, bootstrap, cloud-platform); docs/chi-tiet/05-moi-truong-danh-gia.md §1 (mục đích từng tầng), §2.7 Sửa 04/12: 12–16 GB vì phiên lặp lại V3 dùng 4 × RTX 4070 SUPER 12 GB (runs/v3-evidence/gpu.txt, mục 5.8). -->
 
 VM thuê không chạy Argo CD, vì VM bị huỷ sau mỗi phiên đo và Argo CD là thêm một thành phần phải gỡ lỗi trên máy tính tiền theo giờ. Ansible dựng k3s, rồi Helm và Kustomize cài phần nền thẳng từ Git. Đổi lại, triển khai qua Git chỉ được kiểm trên cluster cục bộ, còn vòng cập nhật rồi rollback qua Git mới chạy trên simulator, chưa chạy trên GPU thật. Mọi phiên bản, từ image, model tới chart Helm, đều được ghim (Phụ lục D), nên cấu hình được đo có thể dựng lại đúng như cũ.
 <!-- nguồn (Argo CD trên simulator): docs/adr/007-doi-vh1-vh2-f6-n8-khoi-cluster-nha.md D2 (vòng Git của VH2 chạy trên kind + simulator có Argo CD, Application theo dõi nhánh thử; chưa có lần nào đi trọn vòng Git trên GPU thật); envs/sim/argocd/apps.yaml (hai Application serving, autoscaling, áp thẳng, không có root App-of-Apps); 05-05 §5.5.1 (bốn commit, 615 request, 0 lỗi) -->
