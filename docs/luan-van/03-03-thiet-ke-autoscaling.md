@@ -51,7 +51,7 @@ Threshold của A2 suy từ năng lực đo được (mục 3.6). C là tốc đ
 Tham số hành vi của HPA bất đối xứng (Bảng 3.5). Scale-up không chờ, còn scale-down chờ 300 s để một đợt giảm tải ngắn không bắt hệ thống chịu cold start lần nữa. Cái giá là GPU bị giữ thêm: từ 4 về 1 replica, lệnh xoá pod cuối đến sau khoảng 7–8 phút (ước tính).
 <!-- nguồn: docs/chi-tiet/03-kien-truc-autoscaling.md §12 (scaleUp mặc định vì cold start đã chậm; scaleDown 300 s, 1 pod mỗi 60 s); common/autoscaling/a2/scaledobject-a2.yaml (behavior.scaleDown); envs/cloud/experiments/matrix-v2.yaml (comment cooldown: 4→3 ở 300 s, 3→2 ở 360 s, 2→1 ở 420 s, cộng khoảng 10 s scrape và sync); docs/chi-tiet/00-thong-so.md §7 (pod cuối bị xoá khoảng 8 phút sau khi tải giảm). 7–8 phút: 420 s cộng thời gian tín hiệu giảm -->
 
-**Bảng 3.5.** Tham số autoscaling chung cho A1 và A2 (máy nhà tối đa 2 replica, simulator 3)
+**Bảng 3.5.** Tham số autoscaling chung cho A1 và A2 (máy chủ cục bộ tối đa 2 replica, simulator 3)
 
 | Tham số | Giá trị | Lý do |
 |---|---|---|

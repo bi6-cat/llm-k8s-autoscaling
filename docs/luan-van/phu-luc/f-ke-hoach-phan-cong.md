@@ -5,14 +5,14 @@
 
 ## F.1. Lịch và mốc
 
-Đồ án làm trong khoảng 9 tuần và có 5 mốc (Bảng F.1). Lịch được điều chỉnh một lần lớn ngày 04/11/2026, khi M1 mới đạt 2/7 mục và M2 chưa đạt mục nào. Nhóm làm trên kind và cluster nhà trước, gộp hai phiên thử V0 và V1, dời phiên đo chính V2 và chốt ngày đóng băng dữ liệu là 22/11, không lùi thêm. V2 diễn ra ngày 18–19/11, trước ngày đóng băng.
+Đồ án làm trong khoảng 9 tuần và có 5 mốc (Bảng F.1). Lịch được điều chỉnh một lần lớn ngày 04/11/2026, khi M1 mới đạt 2/7 mục và M2 chưa đạt mục nào. Nhóm làm trên kind và cluster cục bộ trước, gộp hai phiên thử V0 và V1, dời phiên đo chính V2 và chốt ngày đóng băng dữ liệu là 22/11, không lùi thêm. V2 diễn ra ngày 18–19/11, trước ngày đóng băng.
 <!-- nguồn: 06-ke-hoach-quan-ly.md §1 (bảng tuần W1–W9, bảng mốc; M3 ghi "~~15/11~~ 22/11 (không lùi thêm)"), §1.1 (04/11: M1 2/7, M2 0/8; V0+V1 gộp; V2 dời sang 14–15/11; đóng băng 22/11); nhật ký Quang tuần 07 mục 18/11 và 19/11 (phiên V2) -->
 
 **Bảng F.1.** Các mốc của đồ án
 
 | Mốc | Ngày | Tiêu chí chính |
 |---|---|---|
-| M1 | 18/10 | Nền tảng tối thiểu chạy ở nhà qua Argo CD |
+| M1 | 18/10 | Nền tảng tối thiểu chạy trên máy chủ cục bộ qua Argo CD |
 | M2 | 01/11 | Vận hành thử đạt; runner chạy 2 lượt không cần can thiệp |
 | M3 | 22/11 | Dữ liệu đánh giá đầy đủ, đóng băng |
 | M4 | 29/11 | Bản thảo đủ 6 chương |
@@ -21,7 +21,7 @@
 
 ## F.2. Phân công theo tính năng
 
-Hai thành viên cùng vai trò DevOps/SRE và chia việc theo tính năng dọc, chốt ngày 15/10/2026. Người sở hữu một tính năng làm trọn tính năng đó, từ thiết kế, code, kiểm thử, giám sát, runbook tới mục luận văn tương ứng. Việc phải có mặt cạnh máy nhà do Nguyễn Ngọc Quang làm. Bảng F.2 ghi giờ công ước lượng theo kế hoạch, chưa tính phần viết luận văn và ca trực phiên V2 của cả hai người.
+Hai thành viên cùng vai trò DevOps/SRE và chia việc theo tính năng dọc, chốt ngày 15/10/2026. Người sở hữu một tính năng làm trọn tính năng đó, từ thiết kế, code, kiểm thử, giám sát, runbook tới mục luận văn tương ứng. Việc phải có mặt cạnh máy chủ cục bộ do Nguyễn Ngọc Quang làm. Bảng F.2 ghi giờ công ước lượng theo kế hoạch, chưa tính phần viết luận văn và ca trực phiên V2 của cả hai người.
 <!-- nguồn: 06-ke-hoach-quan-ly.md §5 (phân công chốt 15/10/2026), §5.1 Nguyên tắc (tính năng dọc; việc cạnh máy do Quang, 3–5 giờ cả dự án) và "Việc chung" (trực V2 cả hai) -->
 
 **Bảng F.2.** Phân công tính năng và giờ công ước lượng

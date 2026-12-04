@@ -37,7 +37,7 @@ Danh mục gồm bốn phần: chữ viết tắt, thuật ngữ, mã định da
 | MTU | Maximum Transmission Unit | Kích thước lớn nhất của một gói mạng |
 | NVMe | Non-Volatile Memory Express | Chuẩn ổ SSD nối qua PCIe |
 | OOM | Out Of Memory | Hết bộ nhớ; tiến trình hoặc container bị dừng vì vượt giới hạn bộ nhớ |
-| PC | Personal Computer | Máy tính cá nhân, ở đây là máy nhà |
+| PC | Personal Computer | Máy tính cá nhân; trong đồ án là máy chủ cục bộ |
 | PR | Pull Request | Đề nghị gộp một nhánh vào nhánh chính trên GitHub |
 | PVC | PersistentVolumeClaim | Yêu cầu cấp volume lưu trữ bền trong Kubernetes |
 | QoS | Quality of Service | Lớp chất lượng dịch vụ của pod (Guaranteed, Burstable, BestEffort) |
@@ -83,14 +83,14 @@ Danh mục gồm bốn phần: chữ viết tắt, thuật ngữ, mã định da
 | fallback | Chế độ dự phòng khi mất tín hiệu scale: giữ số replica ở mức tối đa |
 | flapping | Số replica dao động lên xuống liên tục |
 | GitOps | Khai báo trạng thái hệ thống trong Git; bộ điều khiển đưa cluster về đúng trạng thái đó |
-| GPU replica | Một phần GPU chia bằng time-slicing, chỉ dùng ở máy nhà |
+| GPU replica | Một phần GPU chia bằng time-slicing, chỉ dùng trên máy chủ cục bộ |
 | GPU-giờ | Số GPU bị giữ nhân thời gian giữ; đại diện cho chi phí |
 | graceful shutdown | Tắt pod mà không cắt request đang xử lý |
 | kernel | Một hàm chạy trên GPU |
 | KV cache | Bộ nhớ trên GPU giữ key và value của các token đã xử lý |
 | lượt (đánh giá) | Một lần chạy một cấu hình với một kịch bản tải |
 | manifest | File khai báo object Kubernetes |
-| máy nhà, VM thuê | PC có RTX 5060 của nhóm; VM thuê theo giờ trên Vast.ai |
+| máy chủ cục bộ (on-premise), cluster cục bộ; VM thuê | Máy của nhóm đặt tại chỗ (một PC có RTX 5060) và cluster k3s chạy trên nó, dùng để phát triển và kiểm chức năng; VM thuê theo giờ trên Vast.ai, dùng cho phép đo |
 | máy tạo tải (*load generator*) | Chương trình gửi request theo lịch định trước |
 | open-loop | Cách sinh tải: request gửi theo lịch, không chờ phản hồi của request trước |
 | overlay | Phần cấu hình Kustomize riêng của một môi trường, đặt lên base dùng chung |

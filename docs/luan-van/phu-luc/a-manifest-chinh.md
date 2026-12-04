@@ -37,7 +37,7 @@ spec:                  # không đặt replicas: HPA do KEDA tạo quản lý s�
 
 ## A.2. ScaledObject của cấu hình A2
 
-Đoạn mã A.2 là manifest gốc của A2 (`common/autoscaling/a2/scaledobject-a2.yaml`, commit `3101142`), mà mục 4.3 mô tả. Threshold 24 trong file là giá trị tạm đặt trước khi đo năng lực. Overlay ở nhà đặt 23, overlay simulator đặt 10 kèm tối đa 3 replica. Trên VM thuê không có overlay autoscaling: runner đọc chính file này rồi ghi đè threshold và số replica tối đa theo ma trận `envs/cloud/experiments/matrix-v2.yaml`, nên các lượt A2 của phiên V2 chạy với threshold 37 và tối đa 4 replica.
+Đoạn mã A.2 là manifest gốc của A2 (`common/autoscaling/a2/scaledobject-a2.yaml`, commit `3101142`), mà mục 4.3 mô tả. Threshold 24 trong file là giá trị tạm đặt trước khi đo năng lực. Overlay trên máy chủ cục bộ đặt 23, overlay simulator đặt 10 kèm tối đa 3 replica. Trên VM thuê không có overlay autoscaling: runner đọc chính file này rồi ghi đè threshold và số replica tối đa theo ma trận `envs/cloud/experiments/matrix-v2.yaml`, nên các lượt A2 của phiên V2 chạy với threshold 37 và tối đa 4 replica.
 <!-- nguồn: common/autoscaling/a2/scaledobject-a2.yaml (commit 3101142); envs/home/autoscaling/kustomization.yaml (threshold 23); envs/sim/autoscaling/kustomization.yaml (threshold 10, max 3); envs/cloud/experiments/matrix-v2.yaml dòng 23, 27, 82 (A2_threshold 37, N 4); experiments/runner/configs.py render_scaledobject -->
 
 **Đoạn mã A.2.** ScaledObject A2 scale theo số request đang chạy và đang chờ (trích)
@@ -76,10 +76,10 @@ spec:
 
 ## A.3. Application của Argo CD
 
-Ở cluster nhà, Argo CD dựng mọi thành phần theo mẫu App-of-Apps. Application gốc (`envs/home/argocd/root-app.yaml`, commit `ffee403`) theo dõi thư mục `envs/home/argocd/apps/` trên nhánh `main`, bật prune và self-heal, và bỏ qua trường bật tắt auto-sync của riêng Application `autoscaling` như mục 4.1 giải thích. Mỗi file trong thư mục là một Application con. Bảng A.1 liệt kê tám Application con: ba Application cài Helm chart của bên ngoài, có ghim phiên bản; năm Application còn lại đồng bộ một thư mục của repository.
+Trên cluster cục bộ, Argo CD dựng mọi thành phần theo mẫu App-of-Apps. Application gốc (`envs/home/argocd/root-app.yaml`, commit `ffee403`) theo dõi thư mục `envs/home/argocd/apps/` trên nhánh `main`, bật prune và self-heal, và bỏ qua trường bật tắt auto-sync của riêng Application `autoscaling` như mục 4.1 giải thích. Mỗi file trong thư mục là một Application con. Bảng A.1 liệt kê tám Application con: ba Application cài Helm chart của bên ngoài, có ghim phiên bản; năm Application còn lại đồng bộ một thư mục của repository.
 <!-- nguồn: envs/home/argocd/root-app.yaml, commit ffee403; envs/home/argocd/apps/autoscaling.yaml, commit 91dd660; envs/home/argocd/apps/*.yaml -->
 
-**Bảng A.1.** Tám Application con của Application gốc ở cluster nhà
+**Bảng A.1.** Tám Application con của Application gốc trên cluster cục bộ
 
 | Application | Nguồn | Namespace đích |
 |-------|-------------|------|

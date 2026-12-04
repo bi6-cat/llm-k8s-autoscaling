@@ -84,7 +84,7 @@ Sáu bước là **thứ tự các đoạn** trong mục, không đặt thành t
 
 Chỉ mô tả quy trình đã thật sự diễn ra. Ví dụ: không viết "hai thành viên review chéo mọi thay đổi" khi thực tế không như vậy; viết đúng điều đã làm, như "mọi thay đổi đi qua PR và được CI kiểm tự động trước khi merge".
 
-- **Phần phương pháp và tổ chức thực hiện ở mục 1.2** (khoảng 300 chữ): làm theo vòng (thiết kế; dựng và thử trên simulator; kiểm trên máy nhà; đo trên máy thuê); kế hoạch theo tuần có mốc; phân công theo hai mảng; quản lý thay đổi bằng Git (PR, CI tự kiểm); ghi quyết định kiến trúc (ADR) và nhật ký vận hành.
+- **Phần phương pháp và tổ chức thực hiện ở mục 1.2** (khoảng 300 chữ): làm theo vòng (thiết kế; dựng và thử trên simulator; kiểm trên máy chủ cục bộ; đo trên máy thuê); kế hoạch theo tuần có mốc; phân công theo hai mảng; quản lý thay đổi bằng Git (PR, CI tự kiểm); ghi quyết định kiến trúc (ADR) và nhật ký vận hành.
 - **Con người trong vòng vận hành** (mục 3.5, 4.5, 4.6): hệ thống tự xử lý việc lặp lại (scale, thay pod hỏng, fallback). Người trực vào cuộc khi có page, làm theo runbook, và quyết định những việc cần phán đoán (rollback, thêm GPU).
 - **Quyết định** viết theo kiểu ADR: "Nhóm cân nhắc A và B; chọn A vì …; đánh đổi là …".
 - **Phụ lục F** có bảng kế hoạch và phân công, kèm tên thành viên (theo mẫu của trường).
@@ -191,7 +191,7 @@ Những thứ này chỉ nằm trong comment nguồn. Ngoại lệ: mục phân 
 | autoscaling | tự động điều chỉnh số replica theo tải | auto-scale, tự scale, co giãn tự động (trừ lần đầu) |
 | scale-up, scale-down (danh từ); "scale lên 4 replica" (động từ) | | tăng/giảm quy mô |
 | replica | một bản sao pod vLLM, mỗi bản dùng 1 GPU | bản sao, instance |
-| GPU replica | một phần GPU chia bằng time-slicing (chỉ ở máy nhà) | GPU ảo |
+| GPU replica | một phần GPU chia bằng time-slicing (chỉ trên máy chủ cục bộ) | GPU ảo |
 | request | | yêu cầu, truy vấn |
 | model (LLM) | | mô hình (dành cho mô hình toán, mô hình hàng đợi) |
 | cold start | thời gian từ khi tạo pod tới khi pod phục vụ được | khởi động nguội |
@@ -213,7 +213,7 @@ Những thứ này chỉ nằm trong comment nguồn. Ngoại lệ: mục phân 
 | runner | chương trình chạy tự động các lượt đánh giá | |
 | lượt (đánh giá) | một lần chạy một cấu hình với một kịch bản tải | run, lần chạy |
 | phiên đo | một lần thuê máy và chạy loạt lượt (V0, V1, V2) | session |
-| máy nhà; VM thuê | PC RTX 5060; VM Vast.ai | máy local, máy cloud |
+| máy chủ cục bộ (on-premise), cluster cục bộ; VM thuê | PC RTX 5060; VM Vast.ai | máy nhà, cluster nhà, máy local, máy cloud (đổi 04/12: "máy nhà" mang sắc thái văn nói) |
 
 **Tên sản phẩm** viết đúng chữ hoa, chữ thường như sau:
 - Kubernetes (chữ K8s chỉ dùng trong bảng), k3s, kind, vLLM, KEDA, Prometheus, Grafana, Alertmanager.
