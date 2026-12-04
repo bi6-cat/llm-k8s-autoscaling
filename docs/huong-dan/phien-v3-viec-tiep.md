@@ -81,3 +81,7 @@ Bằng chứng thêm lấy trong đêm: `runs/v3-evidence/gpu-timeline.csv` + `g
 - Số chính thức (`analysis.build_tables`, `analysis.dg2_a2` trên `runs/v3-4070s`; bảng ở `runs/v3-4070s/tables/`): A2 × KB2 SLO pha spike **66,8%** (đạt 65–90%; ảnh đọc 57% là cửa sổ 5 phút), pod mới Ready 107 s, hàng đợi pod cũ 1124 / pod mới ≤ 13, pod cũ nhận 25,8% request mới; GPU util λ = 3: 99,9%. A1 × KB1 GPU-giờ 0,70, A2 × KB1 0,20 (gấp 3,5). Chi tiết: nhật ký Quang tuần 09, mục 04/12.
 - Quyết định của Quang: phần không đạt của phiên (VH4, ảnh A4, A7) **không đưa vào luận văn**; vẫn giữ trong nhật ký theo AGENTS.md. Dự đoán bị bác bỏ (LĐ1 C vượt khoảng, LĐ3 GPU-giờ 76% < 85%, LĐ8 TTFT p95) vẫn báo cáo ở 5.8 theo ADR-008 E4.
 - Việc tiếp theo: §5 (viết luận văn).
+
+## 8. Đính chính (04/12, lúc viết 5.8)
+
+LĐ3: số 76% ở §6 và §7 là số đọc sơ bộ. Theo `build_tables`, A1 × KB1 dùng 0,70 / 0,80 GPU-giờ = 88% mức 4 replica suốt lượt, nên dự đoán ≥ 85% **đạt**. Chi tiết ở nhật ký Quang tuần 09, mục "Viết mục 5.8". §5 (viết luận văn) đã xong trên nhánh `docs/q-luan-van-v3`.

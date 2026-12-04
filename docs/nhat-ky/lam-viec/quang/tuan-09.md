@@ -75,3 +75,17 @@
 - **Deviations:** VH4 không vào luận văn. Ảnh A4 (Telegram) và A7 bỏ.
 - **Links:** `284b7a8`, `57d2b0f`; `runs/v3-4070s/tables/`; `runs/v3-evidence/`.
 - **Thesis:** 5.8 (LĐ1–LĐ6, LĐ8), 5.5.1 (LĐ6, LĐ7a), 5.5.2 (LĐ7b), 5.5.3 (LĐ7d), 5.6 (chi phí), Phụ lục E.6, G.
+
+## 2026-12-04 – Viết mục 5.8, rà văn phong và số liệu chương 1–6
+
+- **Task:** chung (luận văn) · **Environment:** none
+- **Done:**
+  1. Đổi "máy nhà", "cluster nhà" thành "máy chủ cục bộ", "cluster cục bộ" trong văn bản hiển thị (92 chỗ, 22 file; comment giữ nguyên); cập nhật danh mục thuật ngữ và `quy-tac-viet.md`.
+  2. Rút bớt số phụ và nói nhẹ các câu khẳng định tuyệt đối ở 1.3, 5.2–5.6, 6.1; số chính xác chuyển vào comment nguồn.
+  3. Rà công thức: chương 2 đã đủ giải thích; thêm cách suy ra $300\theta/x$ (3.5), 4,0 req/s từ TPOT (5.2), 111 = 3 × threshold (5.3), μ (5.8).
+  4. Viết mục 5.8 (Bảng 5.5, Hình 5.4) và chuyển kết chương 5 từ 05-07 sang cuối 05-08 (công cụ ghép xếp file theo tên). Cập nhật 5.5 (LĐ6, LĐ7a, LĐ7b), 5.6 (F5, N8 → Đạt; chi phí), 4.6, 1.2, Bảng 3.2, danh mục mã định danh (V3). Phụ lục G đổi tên thành `g-anh-dashboard.md`, ảnh V3 lên đầu (G.1–G.6), ảnh simulator xuống G.4. Thêm Phụ lục E.6 (Bảng E.6, E.7).
+- **Results:** `kiem_van`: 0 điểm cần xem ở các file đã sửa, trừ cảnh báo ngày tháng ở dòng 6 Phụ lục E (có từ trước). `pytest analysis/tests/test_luan_van.py test_kiem_van.py`: 69 passed, 1 skipped. Chưa build docx vì máy dev không có pandoc.
+- **Incidents:** đính chính số LĐ3 ở mục 04/12 bên trên: "GPU-giờ A1 × KB1 = 76% mức tối đa, không đạt" là số đọc sơ bộ trong đêm, không ra từ `build_tables`. Theo `runs/v3-4070s/tables/runs.csv`, A1 0,7006 GPU-giờ; A2 cùng lượt 1 replica 0,2000, nên 4 replica suốt lượt = 0,80 và A1 = 87,6% (pha ổn định: 2297,9 / 2400 GPU-giây = 95,7%). Cách tính này giống V2 (89,7–90,6% so với S4). Dự đoán ≥ 85% của LĐ3 vì vậy **đạt**. Luận văn dùng 88%. Các dự đoán không đạt còn lại: LĐ1 (C vượt nhẹ 4,5–6), LĐ8 (TTFT p95).
+- **Deviations:** Phụ lục G không có ảnh A8 (VH2b), số đã có ở 5.5.1 và 5.8. Không có ảnh A4, A7 và VH4 theo quyết định ngày 04/12.
+- **Links:** nhánh `docs/q-luan-van-v3`, commit `392c2c5`…`ba6e7e6`; `docs/luan-van/05-08-lap-lai-gpu-thu-hai.md`, `phu-luc/g-anh-dashboard.md`, `phu-luc/e-so-lieu-tung-luot.md`.
+- **Thesis:** 5.8, 5.2–5.6, Phụ lục E.6, G.
