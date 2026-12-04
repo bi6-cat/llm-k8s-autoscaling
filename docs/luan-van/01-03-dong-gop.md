@@ -4,11 +4,11 @@
 <!-- Soát số: chưa · Soát văn phong: kiem_van 28/11 · Người viết đọc lại: chưa -->
 ## 1.3. Đóng góp chính
 
-Đóng góp của đồ án là một nền tảng phục vụ LLM chạy được trên Kubernetes, cùng ba kết luận có số đo về cách vận hành nó. Các số dưới đây lấy từ phiên đo chính (mục 1.2). Điều kiện đo và số liệu đầy đủ nằm ở chương 5.
+Đóng góp của đồ án là một nền tảng phục vụ LLM chạy được trên Kubernetes, cùng ba kết luận có số đo về cách vận hành nó. Các số dưới đây lấy từ phiên đo chính (mục 1.2). Hai kết luận đầu được kiểm lại trên một loại GPU khác và cho kết quả cùng chiều (mục 5.8). Điều kiện đo và số liệu đầy đủ nằm ở chương 5.
 
 <!-- nguồn: 05-01 (phiên V2: VM 4 × RTX 4060 Ti 16 GB, Qwen2.5-3B-Instruct); docs/luan-van/nguon-tu-lieu.md §3 (số đo V2: VM 4 × RTX 4060 Ti 16 GB, Qwen2.5-3B) -->
 
-**Tín hiệu scale.** Tín hiệu đúng để scale LLM là tải đồng thời mà vLLM báo, gồm số request đang xử lý và số request đang chờ. Ở tải thấp ổn định, cấu hình scale theo GPU utilization lên đủ số replica tối đa và dùng khoảng 90% GPU-giờ của cấu hình tĩnh giữ đủ số replica đó. Cấu hình scale theo tải đồng thời chỉ giữ một replica và dùng 25%, trong khi vẫn đạt SLO (mục 5.3.1, 5.3.2). Threshold của cấu hình này được suy từ năng lực đo được của một replica, dựa trên định luật Little (mục 2.2, 3.3).
+**Tín hiệu scale.** Trong điều kiện đã đo, tín hiệu phù hợp để scale LLM là tải đồng thời mà vLLM báo, gồm số request đang xử lý và số request đang chờ. Ở tải thấp ổn định, cấu hình scale theo GPU utilization lên đủ số replica tối đa và dùng khoảng 90% GPU-giờ của cấu hình tĩnh giữ đủ số replica đó. Cấu hình scale theo tải đồng thời chỉ giữ một replica và dùng 25%, trong khi vẫn đạt SLO (mục 5.3.1, 5.3.2). Threshold của cấu hình này được suy từ năng lực đo được của một replica, dựa trên định luật Little (mục 2.2, 3.3).
 
 <!-- nguồn: docs/chi-tiet/06-ke-hoach-quan-ly.md §11.1 (TĐ1: A1 lên 4 replica, khoảng 90% GPU-giờ của S4 ở KB1; A2 giữ 1 replica, 25%); docs/luan-van/nguon-tu-lieu.md §3 (A2 × KB1: SLO 100%, GPU-giờ −75% so với S4); 05-03 (A1 × KB1 89,7–90,6% GPU-giờ của S4, 2 lượt; A2 × KB1 25%, SLO 100%); threshold A2 = 37 từ B* = 46,3 (capacity.json) -->
 
@@ -16,7 +16,7 @@
 
 <!-- nguồn: docs/chi-tiet/06-ke-hoach-quan-ly.md §11.1 (TĐ2); docs/luan-van/nguon-tu-lieu.md §3 (A2 × KB2: SLO 79,4–80,7%, phản ứng 79,7–81,5 s; nguyên nhân: pod có sẵn giữ hàng đợi tối đa 416–428 request, pod mới 0–9, Service chia đều); 05-03 Hình 5.2: trong khoảng 80 s chờ, mọi request vào pod duy nhất (lượt bắt đầu ở 1 replica); từ giây 360 tới 600, khi cả bốn pod Ready, pod cũ vẫn nhận 24,3–25,7% request mới nên hàng đợi rút chậm; 05-03, 05-06 (N2a ≤ 2 phút đạt; hướng định tuyến theo hàng đợi, chương 6) -->
 
-**Vận hành an toàn.** Các thao tác vận hành hằng ngày không làm rớt request khi còn ít nhất một replica phục vụ. Trong pha giảm của các lượt đo, bớt replica không gây request lỗi nào, và lần cập nhật phiên bản khi đã hết GPU trống cũng không có request lỗi. Khi KEDA mất kết nối tới Prometheus, hệ thống tự chuyển sang số replica tối đa. Cảnh báo theo tốc độ tiêu hao ngân sách lỗi kêu ở mọi lượt có phút vi phạm SLO và không gọi người trực nhầm lần nào. Phần gửi cảnh báo tới ứng dụng nhắn tin được kiểm trên simulator, trước với máy chủ giả, sau với bot Telegram thật (mục 5.5).
+**Vận hành an toàn.** Các thao tác vận hành có kế hoạch (bớt replica, cập nhật phiên bản) không làm rớt request khi còn ít nhất một replica phục vụ. Trong pha giảm của các lượt đo, bớt replica không gây request lỗi nào, và lần cập nhật phiên bản khi đã hết GPU trống cũng không có request lỗi. Khi KEDA mất kết nối tới Prometheus, hệ thống tự chuyển sang số replica tối đa. Cảnh báo theo tốc độ tiêu hao ngân sách lỗi kêu ở mọi lượt có phút vi phạm SLO và không gọi người trực nhầm lần nào. Phần gửi cảnh báo tới ứng dụng nhắn tin được kiểm trên simulator, trước với máy chủ giả, sau với bot Telegram thật (mục 5.5).
 
 <!-- nguồn: docs/chi-tiet/06-ke-hoach-quan-ly.md §11.1 (TĐ3); 05-05 (pha giảm của 3 lượt A2 × KB2: 0 lỗi trên 1.147–1.245 request; VH2: 0 lỗi; VH4 fallback 16,8 s; VH6: LLMSLOBurnFast kêu ở 7 lượt có cửa sổ 1 phút vi phạm, 0 page giả; F6: đường gửi kiểm trên simulator, với máy chủ giả rồi với bot Telegram thật 29/11; VH3 dừng tiến trình vLLM có 129 lỗi khi chỉ có 1 pod, nên câu đầu giới hạn "khi còn ít nhất một replica") -->
 
